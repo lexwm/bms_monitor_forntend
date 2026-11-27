@@ -2491,7 +2491,7 @@ export interface operations {
                     "application/json": components["schemas"]["ControlError"];
                 };
             };
-            /** @description Control request could not be completed */
+            /** @description Control request could not be completed. If otherwise eligible, a new remaining_capacity request without a confirmed 0.01 Ah unit in the latest measurement is rejected with device_blocked. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2578,7 +2578,7 @@ export interface operations {
                     "application/json": components["schemas"]["ControlClaimResponse"];
                 };
             };
-            /** @description No claimable request */
+            /** @description No claimable request. A first claim of remaining_capacity requires a confirmed 0.01 Ah unit in the latest measurement. If only the unit check fails, a single request stays queued and a batch stops with snapshot_unavailable. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3173,7 +3173,7 @@ export interface operations {
                     "application/json": components["schemas"]["ControlError"];
                 };
             };
-            /** @description State or identity conflict */
+            /** @description State or identity conflict. If otherwise eligible, a new batch with remaining_capacity and no confirmed 0.01 Ah unit in the latest measurement is rejected with expected_mismatch. */
             409: {
                 headers: {
                     [name: string]: unknown;
