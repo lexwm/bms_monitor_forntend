@@ -5,6 +5,7 @@ import { SocIndicator } from './components/SocIndicator';
 import { NumericReading } from './components/NumericReading';
 import { ConfigurationPanel } from './components/ConfigurationPanel';
 import { Bell } from './components/Bell';
+import { ControlPage } from './pages/ControlPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { periodExtremes } from './history';
 import { averageCurrent, endLabel, projectTime } from './estimate';
@@ -66,8 +67,9 @@ export function App() {
    <section className={`status-bar ${healthy ? 'good' : 'neutral'}`} role="status" aria-live="polite"><span><i className="status-dot"/><strong>{title}</strong></span><span>{streamProblem && 'Канал оновлень відновлюється · '}{age === null ? 'Очікуємо дані' : `Вік даних: ${Math.floor(age)} с`}</span></section>
    <div className="header-right"><Bell lit={bellLit(bell.data?.latest_important_at, seen)} ready={bell.data !== null && !bell.loading}/><span className="demo-tag" style={{ visibility: data?.data_source === 'synthetic' ? 'visible' : 'hidden' }}>Тестові дані</span><span className="time">{data ? clockTime(data.received_at) : '—'} · Київ</span></div>
   </header>
-  <nav id="main-menu" className="drawer" aria-label="Головне меню" hidden={!menuOpen}><div className="drawer-head">МОНІТОР БАТАРЕЇ<button type="button" aria-label="Закрити навігацію" onClick={closeMenu}>×</button></div><a href="#overview" className={page === 'overview' ? 'active' : undefined} aria-current={page === 'overview' ? 'page' : undefined} onClick={closeMenu}>Огляд</a><a href="#history" className={page === 'history' ? 'active' : undefined} aria-current={page === 'history' ? 'page' : undefined} onClick={closeMenu}>Історія</a><a href="#configuration" className={page === 'configuration' ? 'active' : undefined} aria-current={page === 'configuration' ? 'page' : undefined} onClick={closeMenu}>Налаштування батареї</a></nav>
-  {route.page === 'configuration' ? <ConfigurationPanel configuration={configuration}/> : route.page === 'history' ? <HistoryPage tab={route.tab} cell={route.cell} signals={signals} refresh={refresh} onEventsSeen={eventsSeen}/> : <>
+  <nav id="main-menu" className="drawer" aria-label="Головне меню" hidden={!menuOpen}><div className="drawer-head">МОНІТОР БАТАРЕЇ<button type="button" aria-label="Закрити навігацію" onClick={closeMenu}>×</button></div><a href="#overview" className={page === 'overview' ? 'active' : undefined} aria-current={page === 'overview' ? 'page' : undefined} onClick={closeMenu}>Огляд</a><a href="#history" className={page === 'history' ? 'active' : undefined} aria-current={page === 'history' ? 'page' : undefined} onClick={closeMenu}>Історія</a><a href="#configuration" className={page === 'configuration' || page === 'control' ? 'active' : undefined} aria-current={page === 'configuration' || page === 'control' ? 'page' : undefined} onClick={closeMenu}>Налаштування батареї</a></nav>
+  {route.page === 'control' || route.page === 'configuration' ? <ConfigurationPanel configuration={configuration}
+   renderCurrent={snapshot => <ControlPage latest={data ?? null} snapshot={snapshot}/>}/> : route.page === 'history' ? <HistoryPage tab={route.tab} cell={route.cell} signals={signals} refresh={refresh} onEventsSeen={eventsSeen}/> : <>
   <div className="grid" id="overview">
    <section className="panel hero"><div className="hero-head"><span className="device-chip">БАТАРЕЯ 01</span><span className="micro">8 комірок · {format(battery?.voltage_v, 2)} В</span></div>
     <SocIndicator value={battery?.soc_percent} mode={modeLabel}/>

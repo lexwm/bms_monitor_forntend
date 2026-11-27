@@ -27,7 +27,7 @@ export function SocIndicator({ value, mode }: { value: number | null | undefined
   </g>
   <circle cx="200" cy="200" r="174" fill="none" stroke="#aab2b1" strokeOpacity=".2" strokeWidth=".7" pathLength="100" strokeDasharray="83.3333 100" transform="rotate(120 200 200)"/>
   </svg>
-  <div className="dial-center" aria-hidden="true"><span className="dial-label">РІВЕНЬ ЗАРЯДУ</span><div className="soc"><span className="reading-update" key={value}><span style={{ fontSize: compact ? `${3 / (text.length + 1)}em` : undefined }}>{text}</span></span><small>%</small></div><span className="mode-label">{mode}</span></div>
+  <div className="dial-center" aria-hidden="true"><span className="dial-label">РІВЕНЬ ЗАРЯДУ</span><div className="soc"><span className="reading-update" key={value}><span className="soc-digits" style={{ fontSize: compact ? `${3 / (text.length + 1)}em` : undefined }}>{text}</span></span><small>%</small></div><span className="mode-label">{mode}</span></div>
   <span className="sr-only" id={`${id}-mode`}>{mode}</span>
  </div>;
 }

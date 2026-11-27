@@ -1163,6 +1163,1227 @@
           }
         }
       }
+    },
+    "/api/v1/battery/control/catalog": {
+      "get": {
+        "operationId": "getControlCatalog",
+        "summary": "Read the fixed catalog of battery settings.",
+        "tags": [
+          "Battery"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Read, duplicate or claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlCatalogResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/battery/control/state": {
+      "get": {
+        "operationId": "getControlState",
+        "summary": "Read the device gate and observed readiness.",
+        "tags": [
+          "Battery"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "headers": {
+              "BMS-Control-Policy": {
+                "description": "Optional read-only UI policy metadata. Does not change the control state body.",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/ControlPolicy"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Read, duplicate or claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlStateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/battery/control/requests": {
+      "post": {
+        "operationId": "createControlRequest",
+        "summary": "Save a confirmed battery intent.",
+        "tags": [
+          "Battery"
+        ],
+        "security": [
+          {
+            "ControlOperator": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Committed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlCreateResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Read, duplicate or claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlCreateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlIntent"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/battery/control/requests/claim": {
+      "post": {
+        "operationId": "claimControlRequest",
+        "summary": "Atomically claim one queued intent.",
+        "tags": [
+          "Battery"
+        ],
+        "security": [
+          {
+            "ControlCollector": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read, duplicate or claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlClaimResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No claimable request"
+          },
+          "400": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlClaimInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/battery/control/requests/{request_id}": {
+      "get": {
+        "operationId": "getControlRequest",
+        "summary": "Read the current request projection.",
+        "tags": [
+          "Battery"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "headers": {
+              "BMS-Control-Recovery-Until": {
+                "description": "Latest UTC time when the currently observed recovery evidence is eligible. Omitted when unavailable.",
+                "schema": {
+                  "$ref": "#/components/schemas/ControlTime"
+                }
+              }
+            },
+            "description": "Read, duplicate or claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlRequestView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ControlUUID"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/battery/control/requests/{request_id}/reports": {
+      "get": {
+        "operationId": "listControlReports",
+        "summary": "Read ordered evidence without claim tokens.",
+        "tags": [
+          "Battery"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Read, duplicate or claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlReportList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ControlUUID"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "storeControlReport",
+        "summary": "Store the next immutable evidence report.",
+        "tags": [
+          "Battery"
+        ],
+        "security": [
+          {
+            "ControlCollector": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Committed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlReportReceipt"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Read, duplicate or claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlReportReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlReport"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ControlUUID"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/battery/control/requests/{request_id}/resolutions": {
+      "post": {
+        "operationId": "resolveControlRequest",
+        "summary": "Record a reviewed server-only closure.",
+        "tags": [
+          "Battery"
+        ],
+        "security": [
+          {
+            "ControlOperator": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Committed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlResolutionReceipt"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Read, duplicate or claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlResolutionReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control request could not be completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlResolution"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ControlUUID"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/battery/control/batches": {
+      "get": {
+        "operationId": "controlBatch",
+        "summary": "controlBatch",
+        "tags": [
+          "Battery Control"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "batch_id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?![\\s\\S])"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current or requested batch, if present",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlBatchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid settings change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Local extension for the web interface. The collector uses only the individual Control v1 requests."
+      },
+      "post": {
+        "operationId": "createControlBatch",
+        "summary": "createControlBatch",
+        "security": [{"ControlOperator": []}],
+        "tags": [
+          "Battery Control"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlBatchInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Previously stored batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlBatchResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Stored batch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlBatchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Master password required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State or identity conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Use JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid settings change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Local extension for the web interface. The collector uses only the individual Control v1 requests."
+      }
+    },
+    "/api/v1/battery/control/batches/{batch_id}/cancel": {
+      "post": {
+        "operationId": "cancelControlBatch",
+        "summary": "cancelControlBatch",
+        "security": [{"ControlOperator": []}],
+        "tags": [
+          "Battery Control"
+        ],
+        "description": "Local extension for the web interface. Stop unclaimed changes. An already claimed request keeps its original claim and report lifecycle.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?![\\s\\S])"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current batch after cancellation or an earlier terminal result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlBatchResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Batch not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Master password required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid settings change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Control unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4130,6 +5351,1645 @@
             "description": "Opaque cursor for the next older page."
           }
         }
+      },
+      "ControlUUID": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])"
+      },
+      "ControlBoot": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{16}(?![\\s\\S])"
+      },
+      "ControlTime": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z(?![\\s\\S])"
+      },
+      "ControlDevice": {
+        "const": "sacred-sun-monitor-01"
+      },
+      "ControlCatalog": {
+        "const": "jbd-0.3.1-fields-v1"
+      },
+      "ControlCollector": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,63}(?![\\s\\S])"
+      },
+      "ControlHex": {
+        "type": "string",
+        "pattern": "^(?:[0-9a-f]{4}){1,16}(?![\\s\\S])"
+      },
+      "ControlMah": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 655350,
+        "multipleOf": 10
+      },
+      "ControlSetSetting": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "set"
+          },
+          "target": {
+            "enum": [
+              "setting/nominal_capacity",
+              "setting/cycle_capacity",
+              "setting/cell_full_voltage",
+              "setting/cell_empty_voltage",
+              "setting/bms_consumption",
+              "setting/production_date",
+              "setting/serial_number",
+              "setting/cycle_count",
+              "setting/charge_high_temperature",
+              "setting/charge_high_temperature_release",
+              "setting/charge_low_temperature",
+              "setting/charge_low_temperature_release",
+              "setting/discharge_high_temperature",
+              "setting/discharge_high_temperature_release",
+              "setting/discharge_low_temperature",
+              "setting/discharge_low_temperature_release",
+              "setting/pack_overvoltage",
+              "setting/pack_overvoltage_release",
+              "setting/pack_undervoltage",
+              "setting/pack_undervoltage_release",
+              "setting/cell_overvoltage",
+              "setting/cell_overvoltage_release",
+              "setting/cell_undervoltage",
+              "setting/cell_undervoltage_release",
+              "setting/charge_overcurrent",
+              "setting/discharge_overcurrent",
+              "setting/balance_start_voltage",
+              "setting/balance_start_difference",
+              "setting/sense_resistor",
+              "setting/functions",
+              "setting/temperature_sensors",
+              "setting/series_cell_count",
+              "setting/switch_timeout",
+              "setting/led_timeout",
+              "setting/soc_voltage_80",
+              "setting/soc_voltage_60",
+              "setting/soc_voltage_40",
+              "setting/soc_voltage_20",
+              "setting/hardware_cell_overvoltage",
+              "setting/hardware_cell_undervoltage",
+              "setting/hardware_overcurrent",
+              "setting/hardware_short_circuit",
+              "setting/hardware_voltage_delays",
+              "setting/short_circuit_release_delay",
+              "setting/charge_low_temperature_delay",
+              "setting/charge_high_temperature_delay",
+              "setting/discharge_low_temperature_delay",
+              "setting/discharge_high_temperature_delay",
+              "setting/pack_undervoltage_delay",
+              "setting/pack_overvoltage_delay",
+              "setting/cell_undervoltage_delay",
+              "setting/cell_overvoltage_delay",
+              "setting/charge_overcurrent_delay",
+              "setting/charge_overcurrent_release_delay",
+              "setting/discharge_overcurrent_delay",
+              "setting/discharge_overcurrent_release_delay",
+              "setting/manufacturer",
+              "setting/bms_code",
+              "setting/barcode",
+              "setting/gps_shutdown_voltage",
+              "setting/gps_shutdown_delay",
+              "setting/soc_voltage_90",
+              "setting/soc_voltage_70",
+              "setting/soc_voltage_50",
+              "setting/soc_voltage_30",
+              "setting/soc_voltage_10",
+              "setting/soc_voltage_100",
+              "setting/learned_capacity",
+              "setting/soc_correction_interval",
+              "setting/rated_voltage",
+              "setting/rated_current",
+              "setting/maximum_power",
+              "setting/rated_charge_voltage",
+              "setting/rated_discharge_current",
+              "setting/rated_charge_current",
+              "setting/rated_discharge_power",
+              "setting/minimum_current",
+              "setting/sleep_timeout",
+              "setting/battery_model",
+              "setting/unique_id",
+              "setting/hardware_name"
+            ]
+          },
+          "encoding": {
+            "const": "hex"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/ControlHex"
+          },
+          "value": {
+            "$ref": "#/components/schemas/ControlHex"
+          }
+        },
+        "required": [
+          "action",
+          "target",
+          "encoding",
+          "expected",
+          "value"
+        ]
+      },
+      "ControlSetCapacity": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "set"
+          },
+          "target": {
+            "const": "remaining_capacity"
+          },
+          "encoding": {
+            "const": "mah"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/ControlMah"
+          },
+          "value": {
+            "$ref": "#/components/schemas/ControlMah"
+          }
+        },
+        "required": [
+          "action",
+          "target",
+          "encoding",
+          "expected",
+          "value"
+        ]
+      },
+      "ControlAcknowledge": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "acknowledge"
+          },
+          "pending_operation_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          }
+        },
+        "required": [
+          "action",
+          "pending_operation_id"
+        ]
+      },
+      "ControlCommand": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ControlSetSetting"
+          },
+          {
+            "$ref": "#/components/schemas/ControlSetCapacity"
+          },
+          {
+            "$ref": "#/components/schemas/ControlAcknowledge"
+          }
+        ]
+      },
+      "ControlIntent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "device_id": {
+            "$ref": "#/components/schemas/ControlDevice"
+          },
+          "boot_id": {
+            "$ref": "#/components/schemas/ControlBoot"
+          },
+          "catalog_id": {
+            "$ref": "#/components/schemas/ControlCatalog"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "command": {
+            "$ref": "#/components/schemas/ControlCommand"
+          }
+        },
+        "required": [
+          "schema",
+          "request_id",
+          "device_id",
+          "boot_id",
+          "catalog_id",
+          "expires_at",
+          "command"
+        ]
+      },
+      "ControlClaimInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "device_id": {
+            "$ref": "#/components/schemas/ControlDevice"
+          },
+          "collector_id": {
+            "$ref": "#/components/schemas/ControlCollector"
+          },
+          "claim_token": {
+            "$ref": "#/components/schemas/ControlUUID"
+          }
+        },
+        "required": [
+          "schema",
+          "device_id",
+          "collector_id",
+          "claim_token"
+        ]
+      },
+      "ControlUsbSetting": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "control_schema": {
+            "const": 1
+          },
+          "type": {
+            "const": "jbd_write"
+          },
+          "boot_id": {
+            "$ref": "#/components/schemas/ControlBoot"
+          },
+          "operation_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "field": {
+            "enum": [
+              "nominal_capacity",
+              "cycle_capacity",
+              "cell_full_voltage",
+              "cell_empty_voltage",
+              "bms_consumption",
+              "production_date",
+              "serial_number",
+              "cycle_count",
+              "charge_high_temperature",
+              "charge_high_temperature_release",
+              "charge_low_temperature",
+              "charge_low_temperature_release",
+              "discharge_high_temperature",
+              "discharge_high_temperature_release",
+              "discharge_low_temperature",
+              "discharge_low_temperature_release",
+              "pack_overvoltage",
+              "pack_overvoltage_release",
+              "pack_undervoltage",
+              "pack_undervoltage_release",
+              "cell_overvoltage",
+              "cell_overvoltage_release",
+              "cell_undervoltage",
+              "cell_undervoltage_release",
+              "charge_overcurrent",
+              "discharge_overcurrent",
+              "balance_start_voltage",
+              "balance_start_difference",
+              "sense_resistor",
+              "functions",
+              "temperature_sensors",
+              "series_cell_count",
+              "switch_timeout",
+              "led_timeout",
+              "soc_voltage_80",
+              "soc_voltage_60",
+              "soc_voltage_40",
+              "soc_voltage_20",
+              "hardware_cell_overvoltage",
+              "hardware_cell_undervoltage",
+              "hardware_overcurrent",
+              "hardware_short_circuit",
+              "hardware_voltage_delays",
+              "short_circuit_release_delay",
+              "charge_low_temperature_delay",
+              "charge_high_temperature_delay",
+              "discharge_low_temperature_delay",
+              "discharge_high_temperature_delay",
+              "pack_undervoltage_delay",
+              "pack_overvoltage_delay",
+              "cell_undervoltage_delay",
+              "cell_overvoltage_delay",
+              "charge_overcurrent_delay",
+              "charge_overcurrent_release_delay",
+              "discharge_overcurrent_delay",
+              "discharge_overcurrent_release_delay",
+              "manufacturer",
+              "bms_code",
+              "barcode",
+              "gps_shutdown_voltage",
+              "gps_shutdown_delay",
+              "soc_voltage_90",
+              "soc_voltage_70",
+              "soc_voltage_50",
+              "soc_voltage_30",
+              "soc_voltage_10",
+              "soc_voltage_100",
+              "learned_capacity",
+              "soc_correction_interval",
+              "rated_voltage",
+              "rated_current",
+              "maximum_power",
+              "rated_charge_voltage",
+              "rated_discharge_current",
+              "rated_charge_current",
+              "rated_discharge_power",
+              "minimum_current",
+              "sleep_timeout",
+              "battery_model",
+              "unique_id",
+              "hardware_name"
+            ]
+          },
+          "write_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "expected_hex": {
+            "$ref": "#/components/schemas/ControlHex"
+          },
+          "value_hex": {
+            "$ref": "#/components/schemas/ControlHex"
+          }
+        },
+        "required": [
+          "control_schema",
+          "type",
+          "boot_id",
+          "operation_id",
+          "field",
+          "write_sequence",
+          "expected_hex",
+          "value_hex"
+        ]
+      },
+      "ControlUsbCapacity": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "control_schema": {
+            "const": 1
+          },
+          "type": {
+            "const": "jbd_set_remaining_capacity"
+          },
+          "boot_id": {
+            "$ref": "#/components/schemas/ControlBoot"
+          },
+          "operation_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "write_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "expected_mah": {
+            "$ref": "#/components/schemas/ControlMah"
+          },
+          "value_mah": {
+            "$ref": "#/components/schemas/ControlMah"
+          }
+        },
+        "required": [
+          "control_schema",
+          "type",
+          "boot_id",
+          "operation_id",
+          "write_sequence",
+          "expected_mah",
+          "value_mah"
+        ]
+      },
+      "ControlUsbAcknowledge": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "control_schema": {
+            "const": 1
+          },
+          "type": {
+            "const": "jbd_write_acknowledge"
+          },
+          "boot_id": {
+            "$ref": "#/components/schemas/ControlBoot"
+          },
+          "operation_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          }
+        },
+        "required": [
+          "control_schema",
+          "type",
+          "boot_id",
+          "operation_id"
+        ]
+      },
+      "ControlUsbCommand": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ControlUsbSetting"
+          },
+          {
+            "$ref": "#/components/schemas/ControlUsbCapacity"
+          },
+          {
+            "$ref": "#/components/schemas/ControlUsbAcknowledge"
+          }
+        ]
+      },
+      "ControlObservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "received_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "record": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "received_at",
+          "record"
+        ]
+      },
+      "ControlUsbRead": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "control_schema": {
+            "const": 1
+          },
+          "type": {
+            "const": "jbd_read"
+          },
+          "operation_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "slot": {
+            "enum": [
+              "basic03",
+              "model05",
+              "chip00",
+              "fa_0_56",
+              "fa_56_48",
+              "fa_104_19",
+              "fa_158_26",
+              "protection_aa"
+            ]
+          }
+        },
+        "required": [
+          "control_schema",
+          "type",
+          "operation_id",
+          "slot"
+        ]
+      },
+      "ControlReadObservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requested_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "received_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "boot_id": {
+            "$ref": "#/components/schemas/ControlBoot"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ControlUsbRead"
+          },
+          "record": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "requested_at",
+          "received_at",
+          "boot_id",
+          "request",
+          "record"
+        ]
+      },
+      "ControlEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlObservation"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "reads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlReadObservation"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "measurements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlObservation"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          }
+        },
+        "required": [
+          "events",
+          "reads",
+          "measurements"
+        ]
+      },
+      "ControlDelivery": {
+        "enum": [
+          "unconfirmed",
+          "not_sent",
+          "possibly_sent",
+          "accepted",
+          "rejected"
+        ]
+      },
+      "ControlOutcome": {
+        "anyOf": [
+          {
+            "enum": [
+              "saved",
+              "unchanged",
+              "not_written",
+              "rejected",
+              "unknown",
+              "acknowledged"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ControlReason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,127}(?![\\s\\S])"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ControlReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "claim_token": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "report_no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "recorded_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "phase": {
+            "enum": [
+              "preflight",
+              "dispatching",
+              "awaiting_result",
+              "reconciling",
+              "settled"
+            ]
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/ControlDelivery"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ControlOutcome"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ControlReason"
+          },
+          "usb_command": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlUsbCommand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/ControlEvidence"
+          }
+        },
+        "required": [
+          "schema",
+          "request_id",
+          "claim_token",
+          "report_no",
+          "recorded_at",
+          "phase",
+          "delivery",
+          "outcome",
+          "reason",
+          "usb_command",
+          "evidence"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "dispatching"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "usb_command": {
+                  "$ref": "#/components/schemas/ControlUsbCommand"
+                },
+                "delivery": {
+                  "const": "possibly_sent"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "delivery": {
+                  "const": "unconfirmed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "phase": {
+                  "const": "reconciling"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ControlResolution": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "resolution_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "decision": {
+            "const": "close_after_review"
+          },
+          "report_numbers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "schema",
+          "resolution_id",
+          "expected_revision",
+          "decision",
+          "report_numbers",
+          "note"
+        ]
+      },
+      "ControlReportReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "status": {
+            "enum": [
+              "stored",
+              "duplicate"
+            ]
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "report_no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "schema",
+          "status",
+          "request_id",
+          "report_no",
+          "revision"
+        ]
+      },
+      "ControlResolutionReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "status": {
+            "enum": [
+              "stored",
+              "duplicate"
+            ]
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "resolution_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "schema",
+          "status",
+          "request_id",
+          "resolution_id",
+          "revision"
+        ]
+      },
+      "ControlResolutionView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resolution": {
+            "$ref": "#/components/schemas/ControlResolution"
+          },
+          "operator_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "resolved_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          }
+        },
+        "required": [
+          "resolution",
+          "operator_id",
+          "resolved_at"
+        ]
+      },
+      "ControlRequestView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "request": {
+            "$ref": "#/components/schemas/ControlIntent"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "claimed",
+              "dispatching",
+              "awaiting_result",
+              "review_required",
+              "finished",
+              "expired"
+            ]
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/ControlDelivery"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ControlOutcome"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ControlReason"
+          },
+          "review_resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlResolutionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_report_no": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "claimed_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server_time": {
+            "$ref": "#/components/schemas/ControlTime"
+          }
+        },
+        "required": [
+          "schema",
+          "request",
+          "status",
+          "delivery",
+          "outcome",
+          "reason",
+          "review_resolution",
+          "last_report_no",
+          "revision",
+          "created_at",
+          "claimed_at",
+          "server_time"
+        ]
+      },
+      "ControlCreateResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "status": {
+            "enum": [
+              "created",
+              "duplicate"
+            ]
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ControlRequestView"
+          }
+        },
+        "required": [
+          "schema",
+          "status",
+          "request_id",
+          "request"
+        ]
+      },
+      "ControlClaimResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "claim_token": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "collector_id": {
+            "$ref": "#/components/schemas/ControlCollector"
+          },
+          "request": {
+            "$ref": "#/components/schemas/ControlRequestView"
+          }
+        },
+        "required": [
+          "schema",
+          "claim_token",
+          "collector_id",
+          "request"
+        ]
+      },
+      "ControlLatestSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "boot_id": {
+            "$ref": "#/components/schemas/ControlBoot"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "received_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "ble_connected": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "protection_flags": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capabilities": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "boot_id",
+          "sequence",
+          "received_at",
+          "valid",
+          "ble_connected",
+          "protection_flags",
+          "capabilities"
+        ]
+      },
+      "ControlStateResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "device_id": {
+            "$ref": "#/components/schemas/ControlDevice"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "server_time": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "gate": {
+            "enum": [
+              "clear",
+              "held",
+              "review_required"
+            ]
+          },
+          "active_request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlUUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recovery_request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlUUID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "block_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "minItems": 0,
+            "maxItems": 64
+          },
+          "latest_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlLatestSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schema",
+          "device_id",
+          "revision",
+          "server_time",
+          "gate",
+          "active_request_id",
+          "recovery_request_id",
+          "block_reasons",
+          "latest_source"
+        ]
+      },
+      "ControlReportView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/ControlUUID"
+          },
+          "report_no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "recorded_at": {
+            "$ref": "#/components/schemas/ControlTime"
+          },
+          "phase": {
+            "enum": [
+              "preflight",
+              "dispatching",
+              "awaiting_result",
+              "reconciling",
+              "settled"
+            ]
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/ControlDelivery"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ControlOutcome"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ControlReason"
+          },
+          "usb_command": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlUsbCommand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/ControlEvidence"
+          }
+        },
+        "required": [
+          "schema",
+          "request_id",
+          "report_no",
+          "recorded_at",
+          "phase",
+          "delivery",
+          "outcome",
+          "reason",
+          "usb_command",
+          "evidence"
+        ]
+      },
+      "ControlReportList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlReportView"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "next_after": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_after"
+        ]
+      },
+      "ControlError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "active_request_id": {
+                "$ref": "#/components/schemas/ControlUUID"
+              },
+              "expected_report_no": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ControlPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capacity_enabled",
+          "led_timeout_seconds"
+        ],
+        "properties": {
+          "capacity_enabled": {
+            "type": "boolean"
+          },
+          "led_timeout_seconds": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "min",
+              "max"
+            ],
+            "properties": {
+              "min": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            }
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "const": false
+                },
+                {
+                  "$ref": "#/components/schemas/ControlWordLimits"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ControlCatalogResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "catalog_id",
+          "usb_protocol",
+          "source",
+          "fields",
+          "capacity",
+          "policy"
+        ],
+        "properties": {
+          "schema": {
+            "type": "integer",
+            "const": 1
+          },
+          "catalog_id": {
+            "type": "string",
+            "const": "jbd-0.3.1-fields-v1"
+          },
+          "usb_protocol": {
+            "type": "string",
+            "const": "bms-jbd-write-v1"
+          },
+          "source": {
+            "type": "string",
+            "const": "JBD_0_3_1_COLLECTOR_WRITE.md"
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 81,
+            "maxItems": 81,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target",
+                "usb_field",
+                "address",
+                "words",
+                "format",
+                "read_slot",
+                "backend_field_code",
+                "hex_length",
+                "description",
+                "encoding_notes",
+                "hardware_evidence"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string"
+                },
+                "usb_field": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "integer"
+                },
+                "words": {
+                  "type": "integer"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "Word",
+                    "Mask",
+                    "Text",
+                    "Bytes"
+                  ]
+                },
+                "read_slot": {
+                  "type": "string"
+                },
+                "backend_field_code": {
+                  "type": "string"
+                },
+                "hex_length": {
+                  "type": "integer"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "encoding_notes": {
+                  "type": "string"
+                },
+                "hardware_evidence": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "capacity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "encoding",
+              "minimum",
+              "maximum",
+              "multiple_of",
+              "installation_maximum",
+              "required_capacity_unit",
+              "hardware_evidence"
+            ],
+            "properties": {
+              "target": {
+                "type": "string",
+                "const": "remaining_capacity"
+              },
+              "encoding": {
+                "type": "string",
+                "const": "mah"
+              },
+              "minimum": {
+                "type": "integer",
+                "const": 0
+              },
+              "maximum": {
+                "type": "integer",
+                "const": 655350
+              },
+              "multiple_of": {
+                "type": "integer",
+                "const": 10
+              },
+              "installation_maximum": {
+                "type": "integer",
+                "const": 200000
+              },
+              "required_capacity_unit": {
+                "type": "string",
+                "const": "0.01"
+              },
+              "hardware_evidence": {
+                "type": "string",
+                "const": "real_write_documented"
+              }
+            }
+          },
+          "policy": {
+            "type": "string",
+            "const": "Encoding catalog only; operational allowlist and physical limits are separate. No field is enabled by this file."
+          }
+        }
+      },
+      "ControlWordLimits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "min",
+          "max"
+        ],
+        "properties": {
+          "min": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          }
+        }
+      },
+      "ControlBatchChange": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "expected",
+              "value"
+            ],
+            "properties": {
+              "target": {
+                "type": "string",
+                "pattern": "^setting/[a-z0-9_]+(?![\\s\\S])"
+              },
+              "expected": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{4,64}(?![\\s\\S])"
+              },
+              "value": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{4,64}(?![\\s\\S])"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "expected",
+              "value"
+            ],
+            "properties": {
+              "target": {
+                "const": "remaining_capacity"
+              },
+              "expected": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 655350,
+                "multipleOf": 10
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 655350,
+                "multipleOf": 10
+              }
+            }
+          }
+        ]
+      },
+      "ControlBatchInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batch_id",
+          "catalog_id",
+          "boot_id",
+          "changes"
+        ],
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?![\\s\\S])"
+          },
+          "catalog_id": {
+            "type": "string"
+          },
+          "boot_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}(?![\\s\\S])"
+          },
+          "changes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 82,
+            "items": {
+              "$ref": "#/components/schemas/ControlBatchChange"
+            }
+          }
+        }
+      },
+      "ControlBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batch_id",
+          "state",
+          "saved",
+          "request_id",
+          "reason",
+          "changes"
+        ],
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?![\\s\\S])"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed",
+              "stopped"
+            ]
+          },
+          "saved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 82
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 82,
+            "items": {
+              "$ref": "#/components/schemas/ControlBatchChange"
+            }
+          },
+          "actual_capacity_mah": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 655350
+          },
+          "in_flight": {
+            "type": "boolean",
+            "description": "An already claimed step is still in progress after cancellation."
+          }
+        }
+      },
+      "ControlBatchResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batch"
+        ],
+        "properties": {
+          "batch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlBatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ControlOperator": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Local master password entered for one confirmed operation. Maps to operator and reviewer."
+      },
+      "ControlCollector": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Local machine credential bound to bms-collector-main."
       }
     }
   }

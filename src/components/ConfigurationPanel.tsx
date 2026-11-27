@@ -54,7 +54,10 @@ function Snapshot({ snapshot, previous }: { snapshot: ConfigurationSnapshot; pre
  </div>;
 }
 
-export function ConfigurationPanel({ configuration }: { configuration: ReturnType<typeof useConfiguration> }) {
+export function ConfigurationPanel({ configuration, renderCurrent }: {
+ configuration: ReturnType<typeof useConfiguration>;
+ renderCurrent(snapshot: ConfigurationSnapshot | null): React.ReactNode;
+}) {
  const { state, error, loading, creating, deadlineReached, request } = configuration;
  // The choice belongs to one previous snapshot, so a later partial result is not replaced by an older one unasked.
  const [previousId, setPreviousId] = useState<string | null>(null);
@@ -82,7 +85,10 @@ export function ConfigurationPanel({ configuration }: { configuration: ReturnTyp
     <button type="button" aria-pressed={!previous} onClick={() => setPreviousId(null)}>Останній знімок</button>
     <button type="button" aria-pressed={previous} onClick={() => setPreviousId(fallback.request_id)}>Попередній повний знімок</button>
    </div>}
-   {shown ? <Snapshot snapshot={shown} previous={previous}/> : <p>{state ? 'Знімків налаштувань поки немає.' : 'Знімок налаштувань ще не отримано.'}</p>}
+   {previous && shown ? <Snapshot snapshot={shown} previous/> : <>
+    {renderCurrent(latest ?? null)}
+    {latest && <details className="panel control-details"><summary>Деталі знімка</summary><Snapshot snapshot={latest} previous={false}/></details>}
+   </>}
   </>}
  </section>;
 }

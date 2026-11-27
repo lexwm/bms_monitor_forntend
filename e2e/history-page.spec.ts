@@ -109,9 +109,10 @@ test('a cell deep link highlights that cell and dims the others; pending detail 
  await mockHistory(page, (range, set) => set === 'cells' && range === '1y' ? value : series(range, set));
  await page.goto('/#history/cells/4');
  const cells = page.getByRole('region', { name: 'Напруга комірок', exact: true });
- await expect(cells.locator('.chart-strong')).toHaveCount(1);
- await expect(cells.locator('.chart-dim')).toHaveCount(7);
- await expect(cells.locator('.chart-strong .chart-line')).toHaveClass(/gold/);
+ const active = cells.locator('.chart-layer:not(.chart-outgoing)');
+ await expect(active.locator('.chart-strong')).toHaveCount(1);
+ await expect(active.locator('.chart-dim')).toHaveCount(7);
+ await expect(active.locator('.chart-strong .chart-line')).toHaveClass(/gold/);
  await expect(page.getByRole('region', { name: 'Різниця напруг комірок', exact: true })).toBeVisible();
  await expect(page.getByRole('navigation', { name: 'Вибір комірки' }).getByRole('link', { name: 'Комірка 4' })).toHaveAttribute('aria-current', 'page');
  await page.getByRole('group', { name: 'Період історії' }).getByRole('button', { name: 'Рік' }).click();
@@ -124,7 +125,7 @@ test('a cell deep link highlights that cell and dims the others; pending detail 
  await expect(readout(page)).toContainText('комірка 4 середнє 3,303 В (мін. 3,293, макс. 3,313)');
  await page.getByRole('navigation', { name: 'Вибір комірки' }).getByRole('link', { name: 'Усі' }).click();
  await expect(page).toHaveURL(/#history\/cells$/);
- await expect(cells.locator('.chart-dim')).toHaveCount(0);
+ await expect(active.locator('.chart-dim')).toHaveCount(0);
 });
 
 test('SVG node count does not depend on the number of points: 1500 intervals × 8 lines', async ({ page }) => {
@@ -155,9 +156,10 @@ test('chart descriptions keep Ukrainian numbers and a missing metric is not draw
  await page.goto('/#history');
  await expect(chart(page, 'Потужність')).toHaveAccessibleDescription('Потужність. Виміряних точок: 2. Потужність, Вт: від -50,5 до 20. Проміжків без вимірювань: 1');
  // A chart without points is an image with its text description, not an operable slider.
- await expect(page.getByRole('img', { name: 'Струм. Виміряних точок: 0. Немає значень показника за цей період. Проміжків без вимірювань: 1', exact: true })).toBeVisible();
+ const current = page.getByRole('img', { name: 'Струм. Виміряних точок: 0. Немає значень показника за цей період. Проміжків без вимірювань: 1', exact: true });
+ await expect(current).toBeVisible();
  await expect(chart(page, 'Струм')).toHaveCount(0);
- await expect(page.getByRole('region', { name: 'Струм', exact: true }).locator('svg.chart')).not.toHaveAttribute('tabindex');
+ await expect(current).not.toHaveAttribute('tabindex');
  // Axis labels use digits by scale, the same for all three labels of a chart.
  await expect(page.getByRole('region', { name: 'Потужність', exact: true }).locator('.chart-y span')).toHaveText(['28,5', '-15,2', '-59']);
  await expect(page.getByRole('region', { name: 'Струм', exact: true }).getByTestId('history-segment')).toHaveCount(0);

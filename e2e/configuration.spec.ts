@@ -213,6 +213,7 @@ test('settings failure preserves battery and history and recovers on reconnect a
  await expect(panel(page)).toContainText('База даних недоступна');
  await page.goto('/#overview'); await expect(page.getByTestId('current-value')).toBeVisible();
  await page.goto('/#configuration');
+ await panel(page).getByText('Деталі знімка', { exact: true }).click();
  await expect(panel(page).getByTestId('configuration-latest')).toBeVisible();
  const before = reads;
  fail = false; state = { ...state, revision: 2 };
@@ -235,6 +236,7 @@ test('settings are a separate page opened from the menu, grouped into tabs witho
  await page.getByRole('navigation', { name: 'Головне меню' }).getByRole('link', { name: 'Налаштування батареї' }).click();
  await expect(panel(page).getByRole('heading', { name: 'Налаштування батареї' })).toBeVisible();
  await expect(page.getByTestId('current-value')).toHaveCount(0);
+ await panel(page).getByText('Деталі знімка', { exact: true }).click();
  await expect(panel(page).getByRole('tab')).toHaveText(['Ємність і заряд', 'Захист', 'Службові']);
  await expect(panel(page).getByRole('tabpanel')).toContainText('200 А·год');
  await panel(page).getByRole('tab', { name: 'Захист' }).click();
@@ -345,5 +347,6 @@ test('snapshots are paged by a button, never more than two decoded requests at o
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
  // Leaving the tab keeps the field tabs intact.
  await panel(page).getByRole('button', { name: 'Поточні значення' }).click();
+ await panel(page).getByText('Деталі знімка', { exact: true }).click();
  await expect(panel(page).getByTestId('configuration-latest')).toBeVisible();
 });

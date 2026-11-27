@@ -21,11 +21,17 @@ export async function requestConfiguration(requestId: string, signal: AbortSigna
  if (response.status !== 200 && response.status !== 201 && validateError(data)) throw new ApiFailure(data.error.code);
  throw new ApiFailure('incompatible_response');
 }
-export async function fetchValidated<T>(path: string, validate: (value: unknown) => value is T, signal: AbortSignal): Promise<T> {
+export async function fetchValidated<T>(path: string, validate: (value: unknown) => value is T, signal: AbortSignal,
+ readHeaders?: (headers: Headers, data: T) => void, readBody?: (body: string) => void): Promise<T> {
  const response = await fetch(path, { signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]), cache: 'no-store' });
  if (!response.headers.get('content-type')?.includes('application/json')) throw new ApiFailure('incompatible_response');
- const data: unknown = await response.json();
- if (response.status === 200 && validate(data)) return data;
+ const raw = readBody ? await response.text() : null;
+ const data: unknown = raw === null ? await response.json() : JSON.parse(raw);
+ if (response.status === 200 && validate(data)) {
+  readHeaders?.(response.headers, data);
+  if (raw !== null) readBody?.(raw);
+  return data;
+ }
  if (response.status !== 200 && validateError(data)) throw new ApiFailure(data.error.code);
  throw new ApiFailure('incompatible_response');
 }

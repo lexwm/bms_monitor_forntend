@@ -266,6 +266,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/battery/control/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the fixed catalog of battery settings. */
+        get: operations["getControlCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battery/control/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the device gate and observed readiness. */
+        get: operations["getControlState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battery/control/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save a confirmed battery intent. */
+        post: operations["createControlRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battery/control/requests/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atomically claim one queued intent. */
+        post: operations["claimControlRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battery/control/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the current request projection. */
+        get: operations["getControlRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battery/control/requests/{request_id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read ordered evidence without claim tokens. */
+        get: operations["listControlReports"];
+        put?: never;
+        /** Store the next immutable evidence report. */
+        post: operations["storeControlReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battery/control/requests/{request_id}/resolutions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a reviewed server-only closure. */
+        post: operations["resolveControlRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battery/control/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * controlBatch
+         * @description Local extension for the web interface. The collector uses only the individual Control v1 requests.
+         */
+        get: operations["controlBatch"];
+        put?: never;
+        /**
+         * createControlBatch
+         * @description Local extension for the web interface. The collector uses only the individual Control v1 requests.
+         */
+        post: operations["createControlBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/battery/control/batches/{batch_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * cancelControlBatch
+         * @description Local extension for the web interface. Stop unclaimed changes. An already claimed request keeps its original claim and report lifecycle.
+         */
+        post: operations["cancelControlBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -935,6 +1099,338 @@ export interface components {
             events: components["schemas"]["BatteryEvent"][];
             /** @description Opaque cursor for the next older page. */
             next_before: string | null;
+        };
+        ControlUUID: string;
+        ControlBoot: string;
+        /** Format: date-time */
+        ControlTime: string;
+        /** @constant */
+        ControlDevice: "sacred-sun-monitor-01";
+        /** @constant */
+        ControlCatalog: "jbd-0.3.1-fields-v1";
+        ControlCollector: string;
+        ControlHex: string;
+        ControlMah: number;
+        ControlSetSetting: {
+            /** @constant */
+            action: "set";
+            /** @enum {unknown} */
+            target: "setting/nominal_capacity" | "setting/cycle_capacity" | "setting/cell_full_voltage" | "setting/cell_empty_voltage" | "setting/bms_consumption" | "setting/production_date" | "setting/serial_number" | "setting/cycle_count" | "setting/charge_high_temperature" | "setting/charge_high_temperature_release" | "setting/charge_low_temperature" | "setting/charge_low_temperature_release" | "setting/discharge_high_temperature" | "setting/discharge_high_temperature_release" | "setting/discharge_low_temperature" | "setting/discharge_low_temperature_release" | "setting/pack_overvoltage" | "setting/pack_overvoltage_release" | "setting/pack_undervoltage" | "setting/pack_undervoltage_release" | "setting/cell_overvoltage" | "setting/cell_overvoltage_release" | "setting/cell_undervoltage" | "setting/cell_undervoltage_release" | "setting/charge_overcurrent" | "setting/discharge_overcurrent" | "setting/balance_start_voltage" | "setting/balance_start_difference" | "setting/sense_resistor" | "setting/functions" | "setting/temperature_sensors" | "setting/series_cell_count" | "setting/switch_timeout" | "setting/led_timeout" | "setting/soc_voltage_80" | "setting/soc_voltage_60" | "setting/soc_voltage_40" | "setting/soc_voltage_20" | "setting/hardware_cell_overvoltage" | "setting/hardware_cell_undervoltage" | "setting/hardware_overcurrent" | "setting/hardware_short_circuit" | "setting/hardware_voltage_delays" | "setting/short_circuit_release_delay" | "setting/charge_low_temperature_delay" | "setting/charge_high_temperature_delay" | "setting/discharge_low_temperature_delay" | "setting/discharge_high_temperature_delay" | "setting/pack_undervoltage_delay" | "setting/pack_overvoltage_delay" | "setting/cell_undervoltage_delay" | "setting/cell_overvoltage_delay" | "setting/charge_overcurrent_delay" | "setting/charge_overcurrent_release_delay" | "setting/discharge_overcurrent_delay" | "setting/discharge_overcurrent_release_delay" | "setting/manufacturer" | "setting/bms_code" | "setting/barcode" | "setting/gps_shutdown_voltage" | "setting/gps_shutdown_delay" | "setting/soc_voltage_90" | "setting/soc_voltage_70" | "setting/soc_voltage_50" | "setting/soc_voltage_30" | "setting/soc_voltage_10" | "setting/soc_voltage_100" | "setting/learned_capacity" | "setting/soc_correction_interval" | "setting/rated_voltage" | "setting/rated_current" | "setting/maximum_power" | "setting/rated_charge_voltage" | "setting/rated_discharge_current" | "setting/rated_charge_current" | "setting/rated_discharge_power" | "setting/minimum_current" | "setting/sleep_timeout" | "setting/battery_model" | "setting/unique_id" | "setting/hardware_name";
+            /** @constant */
+            encoding: "hex";
+            expected: components["schemas"]["ControlHex"];
+            value: components["schemas"]["ControlHex"];
+        };
+        ControlSetCapacity: {
+            /** @constant */
+            action: "set";
+            /** @constant */
+            target: "remaining_capacity";
+            /** @constant */
+            encoding: "mah";
+            expected: components["schemas"]["ControlMah"];
+            value: components["schemas"]["ControlMah"];
+        };
+        ControlAcknowledge: {
+            /** @constant */
+            action: "acknowledge";
+            pending_operation_id: components["schemas"]["ControlUUID"];
+        };
+        ControlCommand: components["schemas"]["ControlSetSetting"] | components["schemas"]["ControlSetCapacity"] | components["schemas"]["ControlAcknowledge"];
+        ControlIntent: {
+            /** @constant */
+            schema: 1;
+            request_id: components["schemas"]["ControlUUID"];
+            device_id: components["schemas"]["ControlDevice"];
+            boot_id: components["schemas"]["ControlBoot"];
+            catalog_id: components["schemas"]["ControlCatalog"];
+            expires_at: components["schemas"]["ControlTime"];
+            command: components["schemas"]["ControlCommand"];
+        };
+        ControlClaimInput: {
+            /** @constant */
+            schema: 1;
+            device_id: components["schemas"]["ControlDevice"];
+            collector_id: components["schemas"]["ControlCollector"];
+            claim_token: components["schemas"]["ControlUUID"];
+        };
+        ControlUsbSetting: {
+            /** @constant */
+            control_schema: 1;
+            /** @constant */
+            type: "jbd_write";
+            boot_id: components["schemas"]["ControlBoot"];
+            operation_id: components["schemas"]["ControlUUID"];
+            /** @enum {unknown} */
+            field: "nominal_capacity" | "cycle_capacity" | "cell_full_voltage" | "cell_empty_voltage" | "bms_consumption" | "production_date" | "serial_number" | "cycle_count" | "charge_high_temperature" | "charge_high_temperature_release" | "charge_low_temperature" | "charge_low_temperature_release" | "discharge_high_temperature" | "discharge_high_temperature_release" | "discharge_low_temperature" | "discharge_low_temperature_release" | "pack_overvoltage" | "pack_overvoltage_release" | "pack_undervoltage" | "pack_undervoltage_release" | "cell_overvoltage" | "cell_overvoltage_release" | "cell_undervoltage" | "cell_undervoltage_release" | "charge_overcurrent" | "discharge_overcurrent" | "balance_start_voltage" | "balance_start_difference" | "sense_resistor" | "functions" | "temperature_sensors" | "series_cell_count" | "switch_timeout" | "led_timeout" | "soc_voltage_80" | "soc_voltage_60" | "soc_voltage_40" | "soc_voltage_20" | "hardware_cell_overvoltage" | "hardware_cell_undervoltage" | "hardware_overcurrent" | "hardware_short_circuit" | "hardware_voltage_delays" | "short_circuit_release_delay" | "charge_low_temperature_delay" | "charge_high_temperature_delay" | "discharge_low_temperature_delay" | "discharge_high_temperature_delay" | "pack_undervoltage_delay" | "pack_overvoltage_delay" | "cell_undervoltage_delay" | "cell_overvoltage_delay" | "charge_overcurrent_delay" | "charge_overcurrent_release_delay" | "discharge_overcurrent_delay" | "discharge_overcurrent_release_delay" | "manufacturer" | "bms_code" | "barcode" | "gps_shutdown_voltage" | "gps_shutdown_delay" | "soc_voltage_90" | "soc_voltage_70" | "soc_voltage_50" | "soc_voltage_30" | "soc_voltage_10" | "soc_voltage_100" | "learned_capacity" | "soc_correction_interval" | "rated_voltage" | "rated_current" | "maximum_power" | "rated_charge_voltage" | "rated_discharge_current" | "rated_charge_current" | "rated_discharge_power" | "minimum_current" | "sleep_timeout" | "battery_model" | "unique_id" | "hardware_name";
+            write_sequence: number;
+            expected_hex: components["schemas"]["ControlHex"];
+            value_hex: components["schemas"]["ControlHex"];
+        };
+        ControlUsbCapacity: {
+            /** @constant */
+            control_schema: 1;
+            /** @constant */
+            type: "jbd_set_remaining_capacity";
+            boot_id: components["schemas"]["ControlBoot"];
+            operation_id: components["schemas"]["ControlUUID"];
+            write_sequence: number;
+            expected_mah: components["schemas"]["ControlMah"];
+            value_mah: components["schemas"]["ControlMah"];
+        };
+        ControlUsbAcknowledge: {
+            /** @constant */
+            control_schema: 1;
+            /** @constant */
+            type: "jbd_write_acknowledge";
+            boot_id: components["schemas"]["ControlBoot"];
+            operation_id: components["schemas"]["ControlUUID"];
+        };
+        ControlUsbCommand: components["schemas"]["ControlUsbSetting"] | components["schemas"]["ControlUsbCapacity"] | components["schemas"]["ControlUsbAcknowledge"];
+        ControlObservation: {
+            received_at: components["schemas"]["ControlTime"];
+            record: Record<string, never>;
+        };
+        ControlUsbRead: {
+            /** @constant */
+            control_schema: 1;
+            /** @constant */
+            type: "jbd_read";
+            operation_id: components["schemas"]["ControlUUID"];
+            /** @enum {unknown} */
+            slot: "basic03" | "model05" | "chip00" | "fa_0_56" | "fa_56_48" | "fa_104_19" | "fa_158_26" | "protection_aa";
+        };
+        ControlReadObservation: {
+            requested_at: components["schemas"]["ControlTime"];
+            received_at: components["schemas"]["ControlTime"];
+            boot_id: components["schemas"]["ControlBoot"];
+            request: components["schemas"]["ControlUsbRead"];
+            record: Record<string, never>;
+        };
+        ControlEvidence: {
+            events: components["schemas"]["ControlObservation"][];
+            reads: components["schemas"]["ControlReadObservation"][];
+            measurements: components["schemas"]["ControlObservation"][];
+        };
+        /** @enum {unknown} */
+        ControlDelivery: "unconfirmed" | "not_sent" | "possibly_sent" | "accepted" | "rejected";
+        ControlOutcome: ("saved" | "unchanged" | "not_written" | "rejected" | "unknown" | "acknowledged") | null;
+        ControlReason: string | null;
+        ControlReport: {
+            /** @constant */
+            schema: 1;
+            request_id: components["schemas"]["ControlUUID"];
+            claim_token: components["schemas"]["ControlUUID"];
+            report_no: number;
+            recorded_at: components["schemas"]["ControlTime"];
+            /** @enum {unknown} */
+            phase: "preflight" | "dispatching" | "awaiting_result" | "reconciling" | "settled";
+            delivery: components["schemas"]["ControlDelivery"];
+            outcome: components["schemas"]["ControlOutcome"];
+            reason: components["schemas"]["ControlReason"];
+            usb_command: components["schemas"]["ControlUsbCommand"] | null;
+            evidence: components["schemas"]["ControlEvidence"];
+        } & (unknown & unknown);
+        ControlResolution: {
+            /** @constant */
+            schema: 1;
+            resolution_id: components["schemas"]["ControlUUID"];
+            expected_revision: number;
+            /** @constant */
+            decision: "close_after_review";
+            report_numbers: number[];
+            note: string;
+        };
+        ControlReportReceipt: {
+            /** @constant */
+            schema: 1;
+            /** @enum {unknown} */
+            status: "stored" | "duplicate";
+            request_id: components["schemas"]["ControlUUID"];
+            report_no: number;
+            revision: number;
+        };
+        ControlResolutionReceipt: {
+            /** @constant */
+            schema: 1;
+            /** @enum {unknown} */
+            status: "stored" | "duplicate";
+            request_id: components["schemas"]["ControlUUID"];
+            resolution_id: components["schemas"]["ControlUUID"];
+            revision: number;
+        };
+        ControlResolutionView: {
+            resolution: components["schemas"]["ControlResolution"];
+            operator_id: string;
+            resolved_at: components["schemas"]["ControlTime"];
+        };
+        ControlRequestView: {
+            /** @constant */
+            schema: 1;
+            request: components["schemas"]["ControlIntent"];
+            /** @enum {unknown} */
+            status: "queued" | "claimed" | "dispatching" | "awaiting_result" | "review_required" | "finished" | "expired";
+            delivery: components["schemas"]["ControlDelivery"];
+            outcome: components["schemas"]["ControlOutcome"];
+            reason: components["schemas"]["ControlReason"];
+            review_resolution: components["schemas"]["ControlResolutionView"] | null;
+            last_report_no: number;
+            revision: number;
+            created_at: components["schemas"]["ControlTime"];
+            claimed_at: components["schemas"]["ControlTime"] | null;
+            server_time: components["schemas"]["ControlTime"];
+        };
+        ControlCreateResponse: {
+            /** @constant */
+            schema: 1;
+            /** @enum {unknown} */
+            status: "created" | "duplicate";
+            request_id: components["schemas"]["ControlUUID"];
+            request: components["schemas"]["ControlRequestView"];
+        };
+        ControlClaimResponse: {
+            /** @constant */
+            schema: 1;
+            claim_token: components["schemas"]["ControlUUID"];
+            collector_id: components["schemas"]["ControlCollector"];
+            request: components["schemas"]["ControlRequestView"];
+        };
+        ControlLatestSource: {
+            boot_id: components["schemas"]["ControlBoot"];
+            sequence: number;
+            received_at: components["schemas"]["ControlTime"];
+            valid: boolean;
+            ble_connected: boolean | null;
+            protection_flags: number | null;
+            capabilities: Record<string, never>;
+        };
+        ControlStateResponse: {
+            /** @constant */
+            schema: 1;
+            device_id: components["schemas"]["ControlDevice"];
+            revision: number;
+            server_time: components["schemas"]["ControlTime"];
+            /** @enum {unknown} */
+            gate: "clear" | "held" | "review_required";
+            active_request_id: components["schemas"]["ControlUUID"] | null;
+            recovery_request_id: components["schemas"]["ControlUUID"] | null;
+            block_reasons: string[];
+            latest_source: components["schemas"]["ControlLatestSource"] | null;
+        };
+        ControlReportView: {
+            /** @constant */
+            schema: 1;
+            request_id: components["schemas"]["ControlUUID"];
+            report_no: number;
+            recorded_at: components["schemas"]["ControlTime"];
+            /** @enum {unknown} */
+            phase: "preflight" | "dispatching" | "awaiting_result" | "reconciling" | "settled";
+            delivery: components["schemas"]["ControlDelivery"];
+            outcome: components["schemas"]["ControlOutcome"];
+            reason: components["schemas"]["ControlReason"];
+            usb_command: components["schemas"]["ControlUsbCommand"] | null;
+            evidence: components["schemas"]["ControlEvidence"];
+        };
+        ControlReportList: {
+            items: components["schemas"]["ControlReportView"][];
+            next_after: number | null;
+        };
+        ControlError: {
+            error: {
+                code: string;
+                message: string;
+                active_request_id?: components["schemas"]["ControlUUID"];
+                expected_report_no?: number;
+            };
+        };
+        ControlPolicy: {
+            capacity_enabled: boolean;
+            led_timeout_seconds: {
+                min: number;
+                max: number;
+            } | null;
+            settings?: {
+                [key: string]: false | components["schemas"]["ControlWordLimits"];
+            };
+        };
+        ControlCatalogResponse: {
+            /** @constant */
+            schema: 1;
+            /** @constant */
+            catalog_id: "jbd-0.3.1-fields-v1";
+            /** @constant */
+            usb_protocol: "bms-jbd-write-v1";
+            /** @constant */
+            source: "JBD_0_3_1_COLLECTOR_WRITE.md";
+            fields: {
+                target: string;
+                usb_field: string;
+                address: number;
+                words: number;
+                /** @enum {string} */
+                format: "Word" | "Mask" | "Text" | "Bytes";
+                read_slot: string;
+                backend_field_code: string;
+                hex_length: number;
+                description: string;
+                encoding_notes: string;
+                hardware_evidence: string;
+            }[];
+            capacity: {
+                /** @constant */
+                target: "remaining_capacity";
+                /** @constant */
+                encoding: "mah";
+                /** @constant */
+                minimum: 0;
+                /** @constant */
+                maximum: 655350;
+                /** @constant */
+                multiple_of: 10;
+                /** @constant */
+                installation_maximum: 200000;
+                /** @constant */
+                required_capacity_unit: "0.01";
+                /** @constant */
+                hardware_evidence: "real_write_documented";
+            };
+            /** @constant */
+            policy: "Encoding catalog only; operational allowlist and physical limits are separate. No field is enabled by this file.";
+        };
+        ControlWordLimits: {
+            min: number;
+            max: number;
+        };
+        ControlBatchChange: {
+            target: string;
+            expected: string;
+            value: string;
+        } | {
+            /** @constant */
+            target: "remaining_capacity";
+            expected: number;
+            value: number;
+        };
+        ControlBatchInput: {
+            batch_id: string;
+            catalog_id: string;
+            boot_id: string;
+            changes: components["schemas"]["ControlBatchChange"][];
+        };
+        ControlBatch: {
+            batch_id: string;
+            /** @enum {string} */
+            state: "active" | "completed" | "stopped";
+            saved: number;
+            request_id: string | null;
+            reason: string | null;
+            changes: components["schemas"]["ControlBatchChange"][];
+            actual_capacity_mah?: number | null;
+            /** @description An already claimed step is still in progress after cancellation. */
+            in_flight?: boolean;
+        };
+        ControlBatchResponse: {
+            batch: components["schemas"]["ControlBatch"] | null;
         };
     };
     responses: never;
@@ -1808,6 +2304,1003 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getControlCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Read, duplicate or claimed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlCatalogResponse"];
+                };
+            };
+            /** @description Control request could not be completed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    getControlState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Read, duplicate or claimed */
+            200: {
+                headers: {
+                    /** @description Optional read-only UI policy metadata. Does not change the control state body. */
+                    "BMS-Control-Policy"?: {
+                        "application/json": components["schemas"]["ControlPolicy"];
+                    };
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlStateResponse"];
+                };
+            };
+            /** @description Control request could not be completed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    createControlRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlIntent"];
+            };
+        };
+        responses: {
+            /** @description Read, duplicate or claimed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlCreateResponse"];
+                };
+            };
+            /** @description Committed */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlCreateResponse"];
+                };
+            };
+            /** @description Control request could not be completed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    claimControlRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlClaimInput"];
+            };
+        };
+        responses: {
+            /** @description Read, duplicate or claimed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlClaimResponse"];
+                };
+            };
+            /** @description No claimable request */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Control request could not be completed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    getControlRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: components["schemas"]["ControlUUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Read, duplicate or claimed */
+            200: {
+                headers: {
+                    /** @description Latest UTC time when the currently observed recovery evidence is eligible. Omitted when unavailable. */
+                    "BMS-Control-Recovery-Until"?: components["schemas"]["ControlTime"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlRequestView"];
+                };
+            };
+            /** @description Control request could not be completed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    listControlReports: {
+        parameters: {
+            query?: {
+                after?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                request_id: components["schemas"]["ControlUUID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Read, duplicate or claimed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlReportList"];
+                };
+            };
+            /** @description Control request could not be completed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    storeControlReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: components["schemas"]["ControlUUID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlReport"];
+            };
+        };
+        responses: {
+            /** @description Read, duplicate or claimed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlReportReceipt"];
+                };
+            };
+            /** @description Committed */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlReportReceipt"];
+                };
+            };
+            /** @description Control request could not be completed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    resolveControlRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: components["schemas"]["ControlUUID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlResolution"];
+            };
+        };
+        responses: {
+            /** @description Read, duplicate or claimed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlResolutionReceipt"];
+                };
+            };
+            /** @description Committed */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlResolutionReceipt"];
+                };
+            };
+            /** @description Control request could not be completed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control request could not be completed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    controlBatch: {
+        parameters: {
+            query?: {
+                batch_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current or requested batch, if present */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlBatchResponse"];
+                };
+            };
+            /** @description Invalid settings change */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    createControlBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlBatchInput"];
+            };
+        };
+        responses: {
+            /** @description Previously stored batch */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlBatchResponse"];
+                };
+            };
+            /** @description Stored batch */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlBatchResponse"];
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Master password required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Origin forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description State or identity conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Body exceeds limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Use JSON */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Invalid settings change */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Too many attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+        };
+    };
+    cancelControlBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current batch after cancellation or an earlier terminal result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlBatchResponse"];
+                };
+            };
+            /** @description Master password required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Origin forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Batch not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Invalid settings change */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Too many attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
+                };
+            };
+            /** @description Control unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlError"];
                 };
             };
         };
