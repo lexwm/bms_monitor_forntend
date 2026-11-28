@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { HistoryRange, HistorySeries } from '../api/validation';
 import { validateBatteryEventPage, validateEnergyDaily } from '../api/validation';
-import { HistoryChart, type ChartCursor, type ChartLine, type LineTone } from '../components/HistoryChart';
+import { HistoryChart, type ChartCursor, type ChartInput, type ChartLine, type LineTone } from '../components/HistoryChart';
+import { HistoryTooltip, type HistoryReading } from '../components/HistoryTooltip';
 import { EnergyBars } from '../components/EnergyBars';
 import { EventLog } from '../components/EventLog';
 import { energyRange } from '../energy';
@@ -40,17 +41,30 @@ function cellCharts(cell: number | null): ChartSpec[] {
   { title: 'Різниця напруг комірок', unit: 'Різниця, мВ', symbol: 'мВ', zero: true, lines: [{ metric: 'cell_delta_mv', label: 'Різниця', tone: 'gold' }] },
  ];
 }
-// Values under the cursor as one sentence, so the charts never depend on sight alone.
-function readout(series: HistorySeries, at: number, charts: readonly ChartSpec[]): string {
- const times = cursorTimes(series); const index = nearestIndex(times, at);
- if (index < 0) return 'Немає точок для курсора.';
+interface CursorGroup { title: string; readings: HistoryReading[]; spoken: string }
+interface CursorDetails { from: number; to: number | null; moment: string; groups: CursorGroup[] }
+
+function spokenValue({ label, symbol, value }: HistoryReading, multiple: boolean): string {
+ const text = value === null ? 'немає значення' : value === 'pending' ? 'готується' : value.kind === 'point' ? `${format(value.value)} ${symbol}` : `середнє ${format(value.mean)} ${symbol} (мін. ${format(value.min)}, макс. ${format(value.max)})`;
+ return multiple ? `${label.toLowerCase()} ${text}` : text;
+}
+
+function cursorDetails(series: HistorySeries, index: number, at: number, charts: readonly ChartSpec[]): CursorDetails {
  const bin = series.kind === 'aggregate' ? series.bins[index] : undefined;
- const moment = bin ? `${time(bin.from)}–${time(bin.to)}` : time(new Date(times[index] ?? at).toISOString());
- const parts = charts.map(chart => `${chart.title}: ${chart.lines.map(line => {
-  const value = cursorValue(series, index, line.metric);
-  const text = value === null ? 'немає значення' : value === 'pending' ? 'готується' : value.kind === 'point' ? `${format(value.value, 3)} ${chart.symbol}` : `середнє ${format(value.mean, 3)} ${chart.symbol} (мін. ${format(value.min, 3)}, макс. ${format(value.max, 3)})`;
-  return chart.lines.length > 1 ? `${line.label.toLowerCase()} ${text}` : text;
- }).join(', ')}`);
+ const from = bin ? Date.parse(bin.from) : at;
+ const to = bin ? Date.parse(bin.to) : null;
+ const moment = bin ? `${time(bin.from)}–${time(bin.to)}` : time(new Date(at).toISOString());
+ const groups = charts.map(chart => {
+  const multiple = chart.lines.length > 1;
+  const readings = chart.lines.map(line => ({ label: multiple ? line.label : chart.title, symbol: chart.symbol, value: cursorValue(series, index, line.metric) }));
+  return { title: chart.title, readings, spoken: `${chart.title}: ${readings.map(reading => spokenValue(reading, multiple)).join(', ')}` };
+ });
+ return { from, to, moment, groups };
+}
+
+function spokenReadout({ moment, groups }: CursorDetails, activeChart: string): string {
+ const ordered = [...groups.filter(group => group.title === activeChart), ...groups.filter(group => group.title !== activeChart)];
+ const parts = ordered.map(group => group.spoken);
  return `${moment} (Київ). ${parts.join('. ')}.`;
 }
 
@@ -64,8 +78,9 @@ const RefreshFoot = ({ text, refresh }: { text: string; refresh: () => void }) =
 export function HistoryPage({ tab, cell, signals, refresh, onEventsSeen }: { tab: HistoryTab; cell: number | null; signals: TelemetrySignals; refresh: () => void; onEventsSeen: (value: string | null) => void }) {
  const [range, setRange] = useState<HistoryRange>('10m');
  // The cursor belongs to one tab and period, so it never jumps to the edge of another period's data.
- const view = `${tab}:${range}`;
- const [placed, setPlaced] = useState<{ view: string; at: number; spoken: string } | null>(null);
+ const view = `${tab}:${range}:${cell ?? ''}`;
+ const [placed, setPlaced] = useState<{ view: string; at: number; chart: string | null; input: ChartInput; spoken: string } | null>(null);
+ if (placed && placed.view !== view) setPlaced(null);
  const current = placed?.view === view ? placed : null;
  const overview = useHistorySeries(signals, range, 'overview', tab === 'overview', seriesPolicy);
  const cells = useHistorySeries(signals, range, 'cells', tab === 'cells', seriesPolicy);
@@ -80,29 +95,53 @@ export function HistoryPage({ tab, cell, signals, refresh, onEventsSeen }: { tab
  const times = useMemo(() => series ? cursorTimes(series) : [], [series]);
  const index = current === null || !times.length ? -1 : nearestIndex(times, current.at);
  const at = times[index] ?? null;
- const text = series && at !== null ? readout(series, at, charts) : 'Наведіть курсор або торкніться графіка; також можна вибрати графік і рухати курсор клавішами ← та →.';
- // The visible readout follows every move; only touch is announced: keys change the focused slider's value text, and hovering and refreshes do not flood the screen reader.
- const place = (value: number, announce: boolean) => setPlaced({ view, at: value, spoken: announce && series ? readout(series, value, charts) : current?.spoken ?? '' });
- const cursor: ChartCursor = {
-  time: at, index, count: times.length, text,
-  move: (next, announce) => { const value = times[nearestIndex(times, next)]; if (value !== undefined) place(value, announce); },
-  step: delta => {
-   const value = times[Math.max(0, Math.min(times.length - 1, (index < 0 ? (delta > 0 ? -1 : times.length) : index) + delta))];
-   if (value !== undefined) place(value, false);
-  },
+ const details = useMemo(() => series && at !== null ? cursorDetails(series, index, at, charts) : null, [series, index, at, charts]);
+ const place = (title: string, next: number, input: ChartInput) => {
+  const value = times[next];
+  if (value === undefined || (current?.at === value && current.chart === title && current.input === input)) return;
+  const spoken = input === 'touch' && series ? spokenReadout(cursorDetails(series, next, value, charts), title) : '';
+  setPlaced({ view, at: value, chart: title, input, spoken });
  };
+ const dismiss = useCallback((title: string, input?: ChartInput) => setPlaced(previous =>
+  previous?.view === view && previous.chart === title && (!input || previous.input === input)
+   ? { ...previous, chart: null, spoken: '' } : previous), [view]);
+ const activeChart = current?.chart;
+ useEffect(() => {
+  if (!activeChart) return;
+  const escape = (event: KeyboardEvent) => {
+   if (event.key !== 'Escape' || event.defaultPrevented) return;
+   const focusedTooltip = document.activeElement?.closest('.history-tooltip');
+   focusedTooltip?.closest('.history-chart')?.querySelector<SVGSVGElement>('.chart-interactive')?.focus({ preventScroll: true });
+   dismiss(activeChart);
+  };
+  document.addEventListener('keydown', escape);
+  return () => document.removeEventListener('keydown', escape);
+ }, [activeChart, dismiss]);
+ function cursorFor(title: string): ChartCursor {
+  const group = current?.chart === title && details ? details.groups.find(item => item.title === title) : undefined;
+  const tooltip = details && group ? <HistoryTooltip from={details.from} to={details.to} primary={group.readings}
+   related={details.groups.filter(item => item !== group).flatMap(item => item.readings)}/> : null;
+  return {
+   time: current?.chart ? at : null, index, count: times.length, tooltip,
+   text: details ? spokenReadout(details, title) : 'Наведіть курсор або торкніться графіка. Клавіші ← та → переміщують курсор.',
+   move: (next, input) => place(title, nearestIndex(times, next), input),
+   step: delta => place(title, Math.max(0, Math.min(times.length - 1, (index < 0 ? (delta > 0 ? -1 : times.length) : index) + delta)), 'keyboard'),
+   dismiss: input => dismiss(title, input),
+  };
+ }
  const chartTab = tab === 'overview' || tab === 'cells';
- return <section className="history-page" aria-label="Історія">
+ return <section className="history-page" aria-label="Історія" onClick={event => {
+  if (current?.input === 'touch' && current.chart && event.target instanceof Element && !event.target.closest('.chart-interactive, .history-tooltip')) dismiss(current.chart, 'touch');
+ }}>
   <div className="configuration-head"><div><a className="configuration-back" href="#overview">← Огляд</a><h1>Історія</h1></div>
    {tab !== 'events' && <div className="history-controls" role="group" aria-label="Період історії">{historyRanges.map(item => <button key={item.value} type="button" aria-pressed={range === item.value} disabled={range === item.value} onClick={() => setRange(item.value)}>{item.label}</button>)}</div>}
   </div>
   <nav className="configuration-tabs history-tabs" aria-label="Розділи історії">{tabs.map(item => <a key={item.id} href={historyHash(item.id)} aria-current={tab === item.id ? 'page' : undefined}>{item.label}</a>)}</nav>
   {tab === 'cells' && <nav className="history-cells" aria-label="Вибір комірки"><a href={historyHash('cells')} aria-current={cell === null ? 'page' : undefined}>Усі</a>{Array.from({ length: 8 }, (_, index) => <a key={index} href={historyHash('cells', index + 1)} aria-current={cell === index + 1 ? 'page' : undefined} aria-label={`Комірка ${index + 1}`}>{index + 1}</a>)}</nav>}
   {chartTab && <>
-   <p className="history-readout" data-testid="cursor-readout">{text}</p>
    <p className="sr-only" aria-live="polite" data-testid="cursor-announcement">{current?.spoken}</p>
    <div className="legend history-legend"><span><i className="gap-key"/>Немає вимірювань</span>{series?.kind === 'aggregate' && <><span>Середнє; мінімум–максимум — для однієї або виділеної лінії</span><span>Частковий інтервал — окрема точка</span><span>Приглушене тло — готується</span></>}<span>Пропуски не замінюються нулями · час київський</span></div>
-   <div className="history-charts">{charts.map(chart => <HistoryChart key={chart.title} title={chart.title} unit={chart.unit} lines={chart.lines} zero={chart.zero} history={series} failed={active.failed} cursor={cursor}/>)}</div>
+   <div className="history-charts">{charts.map(chart => <HistoryChart key={chart.title} title={chart.title} unit={chart.unit} lines={chart.lines} zero={chart.zero} history={series} failed={active.failed} cursor={cursorFor(chart.title)}/>)}</div>
    <Quality history={series} failed={active.failed} loading={active.loading} range={range} refresh={refresh}/>
   </>}
   {tab === 'energy' && <><EnergyBars daily={energy.data} range={range}/><RefreshFoot text={energy.failed ? 'Не вдалося оновити дані про енергію. Збережений знімок може бути застарілим.' : energy.loading ? 'Оновлюємо дані про енергію…' : energy.data ? `Станом на ${time(energy.data.as_of)} (Київ).` : 'Дані про енергію ще не отримано.'} refresh={refresh}/></>}
