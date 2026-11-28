@@ -149,7 +149,11 @@ button:focus-visible,a:focus-visible {
   grid-row:span 2;
   position:relative;
   padding:22px 24px 24px;
-  background:radial-gradient(ellipse at 50% 40%,#55504026,transparent 57%),linear-gradient(125deg,#28292b,#1b1d1f 70%)
+  /* A low-opacity dither softens visible bands in the dark gradients. */
+  background:
+    url("./assets/hero-dither.png"),
+    radial-gradient(ellipse at 50% 39%,#4d48343b,transparent 83%),
+    linear-gradient(145deg,#27282a,#1b1d1f)
 }
 .device-chip {
   border:1px solid #ffffff07;
@@ -212,22 +216,63 @@ button:focus-visible,a:focus-visible {
   letter-spacing:.11em;
   color:#c8b989
 }
-.hero-bottom h1 {
-  margin:3px 0 9px;
-  font-size:25px;
-  letter-spacing:-.045em;
-  font-weight:650
+.hero-bottom .eyebrow {
+  margin:0 0 6px
 }
 .hero-meta {
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  font-size:10px;
-  color:#96999f
+  margin:0;
+  font-size:13px;
+  line-height:1.5;
+  color:var(--muted)
 }
 .hero-meta strong {
-  color:#c3c4c4;
-  font-weight:500
+  color:var(--silver);
+  font-weight:600;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums
+}
+.hero-keys {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 16px;
+  margin:12px 0 0;
+  padding-top:10px;
+  border-top:1px solid var(--line)
+}
+.hero-key {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:11px;
+  color:var(--silver)
+}
+.hero-key-value {
+  gap:4px;
+  width:49px;
+  height:24px;
+  padding:3px;
+  font-size:10px;
+  font-weight:650;
+  letter-spacing:.04em
+}
+.hero-key-dot {
+  width:9px;
+  height:9px;
+  border:1px solid var(--muted);
+  border-radius:50%
+}
+.hero-key[data-state="on"] .hero-key-value {
+  color:var(--gold)
+}
+.hero-key[data-state="on"] .hero-key-dot {
+  border-color:currentColor;
+  background:radial-gradient(circle,currentColor 2px,transparent 2.5px)
+}
+.hero-key[data-state="unknown"] .hero-key-value {
+  color:var(--muted)
+}
+.hero-key[data-state="unknown"] .hero-key-dot {
+  border-style:dashed
 }
 .metric {
   grid-column:span 3;
@@ -314,18 +359,20 @@ button:focus-visible,a:focus-visible {
   letter-spacing:.08em;
   margin-bottom:7px
 }
-.cell-body {
+.cell-body,.hero-key-value {
   display:flex;
   align-items:center;
   justify-content:center;
-  width:calc(100% - 5px);
-  height:38px;
   border:1px solid #555659;
   border-radius:6px;
+  background:linear-gradient(90deg,#141618,#2c2f31);
+  box-shadow:inset 1px 2px 6px #0009,0 2px 3px #0004
+}
+.cell-body {
+  width:calc(100% - 5px);
+  height:38px;
   padding:3px;
   position:relative;
-  background:linear-gradient(90deg,#141618,#2c2f31);
-  box-shadow:inset 1px 2px 6px #0009,0 2px 3px #0004;
   margin:0 auto;
   max-width:120px
 }
@@ -582,12 +629,6 @@ button:focus-visible,a:focus-visible {
   .soc {
     font-size:62px
   }
-  .hero-bottom h1 {
-    font-size:22px
-  }
-  .hero-meta {
-    font-size:9px
-  }
   .metric .metric-value {
     font-size:31px
   }
@@ -639,10 +680,6 @@ button:focus-visible,a:focus-visible {
   }
   .hero {
     padding:20px
-  }
-  .hero-meta {
-    display:grid;
-    gap:7px
   }
   .header-right {
     gap:8px
@@ -718,14 +755,6 @@ button:focus-visible,a:focus-visible {
   }
   .soc {
     font-size:65px
-  }
-  .hero-bottom h1 {
-    font-size:25px
-  }
-  .hero-meta {
-    display:flex;
-    font-size:9px;
-    gap:8px
   }
   .metric,.metric.power {
     grid-column:span 1;
@@ -924,12 +953,6 @@ body {
   margin:10px 0 0;
   line-height:1.5
 }
-.hero-meta {
-  flex-wrap:wrap
-}
-.muted {
-  color:#858991
-}
 .history-chart {
   position:relative
 }
@@ -1104,9 +1127,6 @@ body {
   .hero-head {
     gap:8px
   }
-  .hero-meta {
-    font-size:10px
-  }
   .panel-head {
     align-items:center
   }
@@ -1173,8 +1193,6 @@ body {
 .status-bar>span:last-child { flex-shrink:0; }
 .hero-head { min-height:48px; }
 .hero-head .micro { white-space:nowrap; }
-.hero-meta { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); min-height:3lh; line-height:1.5; }
-.hero-meta>span:last-child { text-align:right; }
 .soc { position:relative; width:3ch; text-align:center; }
 .soc>.reading-update { position:relative; top:.08em; }
 .soc-digits { display:inline-block; transform:translateX(-.03em); }
@@ -1245,7 +1263,6 @@ body {
 @container(max-width:540px) {
   .status-bar>span:first-child { min-height:2lh; }
   .hero-head { min-height:48px; }
-  .hero-meta { display:grid; font-size:9px; }
   .numeric-reading { --value-size:31px; }
   .temp-row { grid-template-columns:68px minmax(0,1fr) 66px; height:26px; gap:7px; }
   .temp-bar { grid-column:auto; grid-row:auto; }

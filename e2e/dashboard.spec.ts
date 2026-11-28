@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { validateState, validateHistorySeries, type HistorySeries } from '../src/api/validation';
-import { mockHistory, series, pendingBin, readyBin, noOverflow, requested, knownRange, knownSet, stamp } from './support';
+import { freshState, measurementSignal, mockHistory, mockState, series, pendingBin, readyBin, noOverflow, requested, knownRange, knownSet, stamp, stubStream } from './support';
 
 // The dashboard keeps current readings only; history charts and completeness live on the history page.
 test('dashboard has no charts, links cells to their history and keeps the approved responsive layout', async ({ page }, testInfo) => {
@@ -35,6 +35,34 @@ test('dashboard has no charts, links cells to their history and keeps the approv
  await expect(page).toHaveURL(/#history\/cells\/3$/);
  await expect(page.getByRole('navigation', { name: 'Вибір комірки' }).getByRole('link', { name: 'Комірка 3' })).toHaveAttribute('aria-current', 'page');
  expect(errors).toEqual([]);
+});
+
+test('battery hero shows capacity and the current state of each MOS key', async ({ page, request }) => {
+ const fixture = await freshState(request);
+ if (!fixture.latest?.battery) throw new Error('Expected fixture');
+ const battery = { ...fixture.latest.battery, remaining_ah: 186.39, charge_mos_on: true, discharge_mos_on: false, protection_flags: 1 };
+ const state = { ...fixture, latest: { ...fixture.latest, battery } };
+ await mockState(page, () => state);
+ await stubStream(page);
+ await mockHistory(page);
+ await page.goto('/');
+ const hero = page.getByRole('region', { name: 'СТАН БАТАРЕЇ' });
+ await expect(hero.locator('.hero-meta')).toHaveText('Розрахункова ємність 186,39 А·год');
+ await expect(hero.getByRole('heading')).toHaveCount(0);
+ await expect(hero.getByText(/захист/i)).toHaveCount(0);
+ await expect(hero.getByRole('button')).toHaveCount(0);
+ await expect(hero.getByRole('img', { name: 'Ключ заряду: увімкнено', exact: true })).toContainText('ON');
+ await expect(hero.getByRole('img', { name: 'Ключ розряду: вимкнено', exact: true })).toContainText('OFF');
+
+ const update = { ...state, latest: { ...state.latest, battery: { ...battery, charge_mos_on: null, discharge_mos_on: true } } };
+ await measurementSignal(page, update, state.revision + 1);
+ await expect(hero.getByRole('img', { name: 'Ключ заряду: немає даних', exact: true })).toContainText('—');
+ await expect(hero.getByRole('img', { name: 'Ключ розряду: увімкнено', exact: true })).toContainText('ON');
+ const stale = { ...state, latest: { ...state.latest, received_at: new Date(Date.now() - 60_000).toISOString() } };
+ await measurementSignal(page, stale, state.revision + 2);
+ await expect(hero.getByRole('img', { name: 'Ключ заряду: немає даних', exact: true })).toHaveAttribute('data-state', 'unknown');
+ await expect(hero.getByRole('img', { name: 'Ключ розряду: немає даних', exact: true })).toHaveAttribute('data-state', 'unknown');
+ expect(await noOverflow(page)).toBe(true);
 });
 
 test('24-hour range shows lowest and highest values of all cells and sensors, a dash without values and «готується» while pending', async ({ page }) => {

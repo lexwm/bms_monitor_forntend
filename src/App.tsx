@@ -59,7 +59,6 @@ export function App() {
  const tempPosition = (value: number) => (value / tempMagnitude - tempMin / tempMagnitude) / (tempMax / tempMagnitude - tempMin / tempMagnitude) * 100;
  const cells = battery?.cells_v;
  const cellScale = Math.max(4, Math.ceil(Math.max(0, ...(cells ?? []))));
- const protection = battery?.protection_flags;
  function closeMenu() { setMenuOpen(false); menuButton.current?.focus(); }
  return <main className="stage"><div className="app" onKeyDown={event => { if (event.key === 'Escape' && menuOpen) closeMenu(); }}>
   <header className="topbar">
@@ -71,9 +70,16 @@ export function App() {
   {route.page === 'control' || route.page === 'configuration' ? <ConfigurationPanel configuration={configuration}
    renderCurrent={snapshot => <ControlPage latest={data ?? null} snapshot={snapshot}/>}/> : route.page === 'history' ? <HistoryPage tab={route.tab} cell={route.cell} signals={signals} refresh={refresh} onEventsSeen={eventsSeen}/> : <>
   <div className="grid" id="overview">
-   <section className="panel hero"><div className="hero-head"><span className="device-chip">БАТАРЕЯ 01</span><span className="micro">8 комірок · {format(battery?.voltage_v, 2)} В</span></div>
+   <section className="panel hero" aria-labelledby="battery-status"><div className="hero-head"><span className="device-chip">БАТАРЕЯ 01</span><span className="micro">8 комірок · {format(battery?.voltage_v, 2)} В</span></div>
     <SocIndicator value={battery?.soc_percent} mode={modeLabel}/>
-    <div className="hero-bottom"><p className="eyebrow">СТАН БАТАРЕЇ</p><h1>Заряд батареї</h1><div className="hero-meta"><span>{format(battery?.remaining_ah)} А·год <span className="muted">за даними батареї</span></span><span>{protection == null ? 'Захист: немає даних' : protection === 0 ? 'Захист не спрацював' : 'Спрацював захист'}</span></div></div>
+    <div className="hero-bottom">
+     <p className="eyebrow" id="battery-status">СТАН БАТАРЕЇ</p>
+     <p className="hero-meta">Розрахункова ємність <strong>{format(battery?.remaining_ah, 2, 2)} А·год</strong></p>
+     <div className="hero-keys">
+      <MosStatus direction="charge" enabled={healthy ? battery?.charge_mos_on : null}/>
+      <MosStatus direction="discharge" enabled={healthy ? battery?.discharge_mos_on : null}/>
+     </div>
+    </div>
    </section>
    <Metric label="Струм батареї" detail={modeDetail} kind="current"><NumericReading value={battery?.current_a} unit="А" digits={3}/></Metric>
    <Metric label="Потужність" detail="Потужність батареї" kind="power"><NumericReading value={battery?.power_w} unit="Вт" digits={3}/></Metric>
@@ -106,6 +112,24 @@ export function App() {
   </>}
   <footer className="footer"><span>МОНІТОР БАТАРЕЇ / ПОКАЗАННЯ БАТАРЕЇ</span><span>Час: Київ · поточні показання від сервера</span></footer>
  </div></main>;
+}
+const mosStates = {
+ on: { code: 'ON', text: 'увімкнено' },
+ off: { code: 'OFF', text: 'вимкнено' },
+ unknown: { code: '—', text: 'немає даних' },
+};
+function MosStatus({ direction, enabled }: { direction: 'charge' | 'discharge'; enabled: boolean | null | undefined }) {
+ const state = enabled == null ? 'unknown' : enabled ? 'on' : 'off';
+ const charging = direction === 'charge';
+ const { code, text } = mosStates[state];
+ const label = `${charging ? 'Ключ заряду' : 'Ключ розряду'}: ${text}`;
+ return <span className="hero-key" role="img" aria-label={label} title={label} data-state={state}>
+  {charging ? 'Заряд' : 'Розряд'}
+  <span className="hero-key-value">
+   <span className="hero-key-dot" aria-hidden="true"/>
+   <span className="hero-key-code">{code}</span>
+  </span>
+ </span>;
 }
 const metricIcons = { current: 'M2 12h5l2-7 4 14 3-9 2 2h4', power: 'm13 2-8 12h6l-1 8 9-13h-7z', cycles: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4', estimate: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' };
 function Metric({ label, detail, kind, children }: { label: string; detail: string; kind: keyof typeof metricIcons; children: ReactNode }) {

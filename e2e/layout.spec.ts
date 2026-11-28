@@ -110,8 +110,15 @@ test('battery states explain available evidence and all interface text is Ukrain
  const latest = state.latest;
  if (!latest?.battery) throw new Error('Missing fixture');
  async function checkLanguage() {
-  const text = await page.locator('main').evaluate(root => [root.textContent, ...Array.from(root.querySelectorAll('[aria-label],[title]')).flatMap(node => [node.getAttribute('aria-label'), node.getAttribute('title')])].join(' '));
-  // Celsius and scientific notation are measurement symbols, not interface language.
+  const text = await page.locator('main').evaluate(root => {
+   const copy = root.cloneNode(true);
+   if (!(copy instanceof Element)) throw new Error('Expected main element');
+   for (const code of copy.querySelectorAll('.hero-key-code')) {
+    if (code.textContent === 'ON' || code.textContent === 'OFF') code.remove();
+   }
+   return [copy.textContent, ...Array.from(root.querySelectorAll('[aria-label],[title]')).flatMap(node => [node.getAttribute('aria-label'), node.getAttribute('title')])].join(' ');
+  });
+  // The MOS badges use the requested ON/OFF codes. Measurements use standard symbols.
   expect(text.replaceAll('°C', '').replace(/E[+-]?\d+/g, '')).not.toMatch(/[a-zыэъё]/i);
  }
  for (const [mode, label, detail] of [
