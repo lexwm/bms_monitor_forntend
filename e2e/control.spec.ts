@@ -90,6 +90,16 @@ async function setup(page: Page, api: APIRequestContext) {
   state.gate = 'held';
   return loseResponse ? route.abort('connectionreset') : route.fulfill({ status: 201, json: { batch } });
  });
+ const capacityRequest: ControlRequest = {
+  schema: 1, request: {
+   schema: 1, request_id: currentId, device_id: state.device_id, boot_id: latest.boot_id,
+   catalog_id: 'jbd-0.3.1-fields-v1', expires_at: state.server_time,
+   command: { action: 'set', target: 'remaining_capacity', encoding: 'mah', expected: 109780, value: 200000 },
+  },
+  status: 'review_required', delivery: 'unconfirmed', outcome: null, reason: 'collector_delivery_unconfirmed',
+  review_resolution: null, last_report_no: 3, revision: 1, created_at: state.server_time,
+  claimed_at: state.server_time, server_time: state.server_time,
+ };
  return {
   attempts, bodies, cancellations, reads: () => reads,
   measure: async (remaining: number) => {
@@ -120,20 +130,18 @@ async function setup(page: Page, api: APIRequestContext) {
    batch = { ...batch, state: 'stopped', reason, actual_capacity_mah: reason === 'capacity_changed' ? 60010 : null };
    state.gate = 'clear';
   },
+  notSent: (reason: string) => {
+   batch = {
+    batch_id: 'b1111111-1111-4111-8111-111111111111', state: 'stopped', saved: 0, request_id: currentId, reason,
+    changes: [{ target: 'remaining_capacity', expected: 109780, value: 200000 }],
+   };
+   request = { ...capacityRequest, status: 'finished', delivery: 'not_sent', reason, last_report_no: 1 };
+  },
   review: () => {
    state.gate = 'review_required';
    state.active_request_id = currentId;
    state.block_reasons = ['collector_delivery_unconfirmed'];
-   request = {
-    schema: 1, request: {
-     schema: 1, request_id: currentId, device_id: state.device_id, boot_id: latest.boot_id,
-     catalog_id: 'jbd-0.3.1-fields-v1', expires_at: state.server_time,
-     command: { action: 'set', target: 'remaining_capacity', encoding: 'mah', expected: 109780, value: 200000 },
-    },
-    status: 'review_required', delivery: 'unconfirmed', outcome: null, reason: 'collector_delivery_unconfirmed',
-    review_resolution: null, last_report_no: 3, revision: 1, created_at: state.server_time,
-    claimed_at: state.server_time, server_time: state.server_time,
-   };
+   request = capacityRequest;
    recoveryUntil = new Date(Date.parse(state.server_time) + 18000).toISOString();
   },
   invalidateRecoveryTime: () => { recoveryUntil = recoveryUntil?.replace('T', ' ') ?? null; },
@@ -348,6 +356,30 @@ test('a definitive retry refusal releases an unconfirmed batch', async ({ page, 
  expect(mock.bodies[1]).toEqual(mock.bodies[0]);
  await page.reload();
  await expect(page.getByRole('button', { name: 'Редагувати' })).toBeEnabled();
+});
+
+test('a stopped save explains the collector counter failure and preserves unknown reason codes', async ({ page, request }) => {
+ const mock = await setup(page, request);
+ mock.notSent('boot_counter_unknown');
+ await page.goto(loopback + '/#configuration');
+ const progress = page.getByTestId('control-batch');
+ await expect(progress).toContainText('0 з 1 збережено');
+ await expect(progress).toContainText('Команду не надіслано');
+ await page.getByText('Подробиці запису', { exact: true }).click();
+ const details = page.getByTestId('control-request');
+ await expect(details).toContainText('Команду не надсилали');
+ const unknown = 'collector_'.padEnd(128, 'x');
+ for (const [reason, message] of [
+  ['boot_counter_unknown', 'Збирач даних не знає номера наступної команди'],
+  ['counter_exhausted', 'Лічильник команд досяг граничного значення'],
+  [unknown, 'Код причини: ' + unknown],
+ ] as const) {
+  mock.notSent(reason);
+  await page.clock.runFor(2200);
+  await expect(progress).toContainText(message);
+  await expect(details).toContainText(message);
+  expect(await noOverflow(page)).toBe(true);
+ }
 });
 
 test('technical report details preserve exact numbers from the server', async ({ page, request }) => {

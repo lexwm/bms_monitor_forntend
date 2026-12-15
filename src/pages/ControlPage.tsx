@@ -30,6 +30,8 @@ const reasons: Readonly<Record<string, string>> = {
  journal_pending: 'У журналі батареї залишилась попередня операція.',
  journal_unavailable: 'Журнал батареї недоступний.',
  boot_changed: 'Батарея перезапустилася. Потрібна звірка попередньої операції.',
+ boot_counter_unknown: 'Збирач даних не знає номера наступної команди для поточного запуску плати. Зверніться до адміністратора збирача.',
+ counter_exhausted: 'Лічильник команд досяг граничного значення. Зверніться до адміністратора збирача.',
  collector_delivery_unconfirmed: 'Збирач отримав заявку, але не підтвердив, чи надіслав її.',
  conflicting_evidence: 'Звіти суперечать один одному.',
  preflight_unverified: 'Початкове значення або умови запису не підтверджено.',
@@ -62,6 +64,12 @@ const errors: Readonly<Record<string, string>> = {
  request_conflict: 'Сервер уже зберіг іншу заявку під цим ідентифікатором.',
  resolution_conflict: 'Сервер уже зберіг іншу звірку під цим ідентифікатором.',
 };
+function reasonText(reason: string): string {
+ const message = reasons[reason] ?? errors[reason];
+ if (typeof message === 'string') return message;
+ return /^[a-z][a-z0-9_]{0,127}$/.test(reason) ? 'Код причини: ' + reason : 'Сервер не надав коду причини.';
+}
+
 // These rejections come after the server has checked the saved batch identity.
 const refusedBatch = new Set(['batch_conflict', 'catalog_mismatch', 'device_blocked', 'expected_mismatch',
  'target_not_allowed', 'capacity_not_first', 'invalid_value']);
@@ -86,6 +94,7 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
  const model = useControl(selected, unconfirmedBatch?.batch_id ?? null);
  const source = model.state?.latest_source;
  const batch = submittedBatch && submittedBatch.batch_id !== model.batch?.batch_id ? submittedBatch : model.batch;
+ const batchRequest = model.requests.find(item => item.request.request_id === batch?.request_id);
  const confirmedBatch = unconfirmedBatch && model.batch && matchesBatch(unconfirmedBatch, model.batch);
  useEffect(() => {
   if (confirmedBatch) {
@@ -247,7 +256,8 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
   <SettingsEditor rows={[capacityRow(remaining, capacityEnabled), ...settingsRows(model.catalog, snapshot, model.policy)]}
    capturedAt={snapshot?.capture_finished_at ?? null} canSave={canSet} busy={busy} pending={confirmedBatch ? null : unconfirmedBatch}
    capacitySyncing={!!sameBoot && source.sequence !== latest.sequence}
-   batch={batch} error={batchError} reasonText={reason => reasons[reason] ?? errors[reason] ?? 'Перевірте поточний стан батареї.'}
+   batch={batch} error={batchError} reasonText={reason => batchRequest?.delivery === 'not_sent' && batchRequest.status === 'finished'
+    ? 'Команду не надіслано. ' + reasonText(reason) : reasonText(reason)}
    onSave={saveBatch} onCancelBatch={cancelBatch}/>
   {writingError && !draft && <p role="alert" className="control-warning">{writingError}</p>}
   {(activeReview || !!model.state?.block_reasons.length || model.error) && <section className="control-notice">
@@ -316,7 +326,7 @@ function RequestCard({ item, selected, onSelect, onReview, recoveryHint }: {
   <h3>{title}</h3>
   <p><strong>{statuses[item.status]}</strong>{item.outcome && <> · {outcomes[item.outcome]}</>}
    {item.delivery === 'rejected' && ' · Команду відхилено до виконання'}{item.status === 'finished' && item.delivery === 'not_sent' && ' · Команду не надсилали'}</p>
-  {item.reason && <p className="configuration-meta">{reasons[item.reason] ?? `Код причини: ${item.reason}`}</p>}
+  {item.reason && <p className="configuration-meta">{reasonText(item.reason)}</p>}
   {recoveryHint && <p className="configuration-meta">{recoveryHint}</p>}
   {item.review_resolution && <p className="configuration-meta">Звірку збережено · {time(item.review_resolution.resolved_at)}</p>}
   <p className="configuration-meta"><code>{id}</code></p>

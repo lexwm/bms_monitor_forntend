@@ -1537,7 +1537,7 @@ a.cell:hover .cell-body { border-color:#8c7952; }
 .control-lookup input:focus-visible, .control-values input:focus-visible, .control-dialog input:focus-visible, .control-dialog textarea:focus-visible { outline: 2px solid #dfc17d; outline-offset: 2px; }
 .control-request h3 { margin: 0 0 5px; font-size: 14px; }
 .control-request p { margin: 0 0 7px; }
-.control-request code, .control-dialog code { overflow-wrap: anywhere; }
+.control-request p, .control-batch p, .control-dialog code { overflow-wrap: anywhere; }
 .control-report-list { padding-left: 18px; }
 .control-report-list pre { overflow: auto; max-height: 260px; color: #c7c9cd; }
 .control-dialog {
