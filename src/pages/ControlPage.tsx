@@ -109,7 +109,8 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
  const unsettled = pending !== null && !confirmedPending;
  const parent = model.requests.find(item => item.request.request_id === source?.capabilities.jbd_write_pending_operation_id
   && item.status === 'review_required' && item.request.command.action === 'set');
- const remaining = source && latest?.boot_id === source.boot_id && source.sequence === latest.sequence
+ const sameBoot = source && latest?.boot_id === source.boot_id;
+ const remaining = sameBoot && source.sequence === latest.sequence
   && latest.battery?.reported_capacity_ah === 200 && latest.battery.remaining_ah !== null
   ? Math.round(latest.battery.remaining_ah * 1000) : null;
  const recoverySeconds = draft?.kind === 'ack' ? secondsFor(draft.id)
@@ -245,6 +246,7 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
  return <div className="control-page">
   <SettingsEditor rows={[capacityRow(remaining, capacityEnabled), ...settingsRows(model.catalog, snapshot, model.policy)]}
    capturedAt={snapshot?.capture_finished_at ?? null} canSave={canSet} busy={busy} pending={confirmedBatch ? null : unconfirmedBatch}
+   capacitySyncing={!!sameBoot && source.sequence !== latest.sequence}
    batch={batch} error={batchError} reasonText={reason => reasons[reason] ?? errors[reason] ?? 'Перевірте поточний стан батареї.'}
    onSave={saveBatch} onCancelBatch={cancelBatch}/>
   {writingError && !draft && <p role="alert" className="control-warning">{writingError}</p>}

@@ -8,6 +8,7 @@ type Props = {
  rows: SettingRow[];
  capturedAt: string | null;
  canSave: boolean;
+ capacitySyncing: boolean;
  busy: boolean;
  pending: ControlBatchInput | null;
  batch: ControlBatch | null;
@@ -19,7 +20,7 @@ type Props = {
 
 type Confirmation = { kind: 'new' | 'retry' } | { kind: 'cancel'; id: string };
 
-export function SettingsEditor({ rows, capturedAt, canSave, busy, pending, batch, error, reasonText, onSave, onCancelBatch }: Props) {
+export function SettingsEditor({ rows, capturedAt, canSave, capacitySyncing, busy, pending, batch, error, reasonText, onSave, onCancelBatch }: Props) {
  const [original, setOriginal] = useState<SettingRow[] | null>(null);
  const [edits, setEdits] = useState(new Map<string, string>());
  const [group, setGroup] = useState('');
@@ -42,11 +43,11 @@ export function SettingsEditor({ rows, capturedAt, canSave, busy, pending, batch
  const visibleRows = current.filter(row => row.group && row.group === selected);
  const labels = new Map(rows.map(row => [row.target, row.label]));
  const live = new Map(rows.map(row => [row.target, row]));
- const stillCurrent = changes.every(item => {
+ const outdated = changes.filter(item => {
   const row = live.get(item.change.target);
   const parsed = row?.parse(edits.get(item.change.target) ?? '');
-  return row?.before === item.before && parsed?.change.expected === item.change.expected
-   && parsed.change.value === item.change.value && parsed.after === item.after;
+  return row?.before !== item.before || parsed?.change.expected !== item.change.expected
+   || parsed.change.value !== item.change.value || parsed.after !== item.after;
  });
  const list: SettingsChange[] = confirmation?.kind === 'retry' && pending ? pending.changes.map(change => ({
   change, label: labels.get(change.target) ?? 'Налаштування батареї',
@@ -126,8 +127,9 @@ export function SettingsEditor({ rows, capturedAt, canSave, busy, pending, batch
   </div>}
   {confirmation && <BatchConfirmation key={confirmation.kind} changes={list} busy={busy} error={error}
    cancelling={confirmation.kind === 'cancel'}
+   syncing={confirmation.kind === 'new' && canSave && capacitySyncing && outdated.length === 1 && outdated[0]?.change.target === 'remaining_capacity'}
    valid={confirmation.kind === 'cancel' ? batch?.batch_id === confirmation.id && batch.state === 'active'
-    : confirmation.kind === 'retry' ? pending !== null : canSave && stillCurrent}
+    : confirmation.kind === 'retry' ? pending !== null : canSave && outdated.length === 0}
    close={() => setConfirmation(null)} submit={async password => {
     if (confirmation.kind === 'cancel') {
      if (await onCancelBatch(confirmation.id, password)) setConfirmation(null);
@@ -164,8 +166,8 @@ function stoppedStep(batch: ControlBatch, index: number): string {
  return index === batch.saved ? 'Зупинено' : 'Не виконано';
 }
 
-function BatchConfirmation({ changes, busy, error, valid, cancelling, close, submit }: {
- changes: SettingsChange[]; busy: boolean; error: string | null; valid: boolean; cancelling: boolean; close(): void; submit(password: string): Promise<void>;
+function BatchConfirmation({ changes, busy, error, valid, cancelling, syncing, close, submit }: {
+ changes: SettingsChange[]; busy: boolean; error: string | null; valid: boolean; cancelling: boolean; syncing: boolean; close(): void; submit(password: string): Promise<void>;
 }) {
  const dialog = useRef<HTMLDialogElement>(null);
  const password = useRef<HTMLInputElement>(null);
@@ -183,6 +185,7 @@ function BatchConfirmation({ changes, busy, error, valid, cancelling, close, sub
   setEntered(false);
   void submit(value);
  }
+ const alert = error && <p role="alert" className="control-warning">{error}</p>;
  return <dialog className="panel control-dialog" aria-labelledby="settings-confirm-title" ref={dialog}
   onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
   <form onSubmit={confirm}>
@@ -194,11 +197,14 @@ function BatchConfirmation({ changes, busy, error, valid, cancelling, close, sub
    <p className="control-warning">Батарея застосовує зміни по одній. Якщо запис зупиниться, уже підтверджені зміни залишаться.</p>
    {changes.some(item => item.change.target === 'remaining_capacity') && <p>{capacityHint}</p>}
    </>}
-   {!valid && <p role="status">{cancelling ? 'Стан збереження змінився. Закрийте вікно й перевірте результат.'
-    : 'Поточне значення або стан змінився. Закрийте вікно і звірте налаштування.'}</p>}
+   {cancelling && !valid && <p role="status">Стан збереження змінився. Закрийте вікно й перевірте результат.</p>}
    <label>Майстер-пароль<input ref={password} type="password" required autoComplete="off" maxLength={512} disabled={busy}
     onChange={event => setEntered(event.target.value.trim().length > 0)}/></label>
-   {error && <p role="alert" className="control-warning">{error}</p>}
+   {cancelling ? alert : <div className="control-feedback">
+    {alert}
+    {!busy && !valid && <p role="status">{syncing ? 'Звіряємо показання батареї…'
+     : 'Поточне значення або стан змінився. Закрийте вікно і звірте налаштування.'}</p>}
+   </div>}
    <div className="control-actions"><button type="button" className="refresh-button" disabled={busy} onClick={close}>Назад</button>
     <button type="submit" className="refresh-button control-primary" disabled={!valid || !entered || busy}>Підтвердити</button></div>
   </form>

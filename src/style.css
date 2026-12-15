@@ -1547,11 +1547,15 @@ a.cell:hover .cell-body { border-color:#8c7952; }
 .control-dialog::backdrop { background: #090a0cba; }
 .control-dialog label { display: grid; gap: 5px; margin: 12px 0; }
 .control-dialog .control-actions { justify-content: flex-end; margin-top: 16px; }
+.control-feedback { height: 3lh; overflow-y: auto; }
+.control-feedback p { margin: 0; }
+.control-feedback + .control-actions { margin-top: 4px; }
 .control-dialog .refresh-button { border-radius: 6px; }
 .control-dialog .control-primary { color: #1c1912; background: #e1c78d; border-color: #e1c78d; }
 .control-warning { color: #e1c78d; }
 @media (max-width: 680px) {
  .control-card { padding: 14px; }
+ .control-feedback { height: 5lh; }
 }
 
 .control-page { display:grid; gap:14px; }

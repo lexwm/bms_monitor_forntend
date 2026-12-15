@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { validateConfigurationState, validateControlBatchInput, type ConfigurationState, type ControlBatch, type ControlBatchInput, type ControlRequest, type ControlState, type JbdField } from '../src/api/validation';
-import { emit, freshState, mockState, noOverflow, setHidden, stubStream } from './support';
+import { emit, freshState, measurementSignal, mockState, noOverflow, setHidden, stubStream } from './support';
 
 const path = '/api/v1/battery/control';
 const loopback = 'http://127.0.0.1:5173';
@@ -92,6 +92,16 @@ async function setup(page: Page, api: APIRequestContext) {
  });
  return {
   attempts, bodies, cancellations, reads: () => reads,
+  measure: async (remaining: number) => {
+   initial.latest.sequence++;
+   initial.latest.battery.remaining_ah = remaining;
+   await measurementSignal(page, initial, ++initial.revision);
+  },
+  syncSource: async () => {
+   if (!state.latest_source) throw new Error('Missing test source');
+   state.latest_source.sequence = initial.latest.sequence;
+   await page.clock.runFor(2200);
+  },
   nominal: snapshot.latest.decoded.fields.find(field => field.code === 'parameter_0')?.value,
   changeCapacityUnit: async () => {
    await page.route('**/api/v1/battery/configuration', route => route.fulfill({ json: {
@@ -225,6 +235,51 @@ test('view, edit, revert and confirm only changed parameters with one master pas
  expect(saved).not.toContain('synthetic-test');
 });
 
+test('save dialog stays in place while readings converge and a password is rejected', async ({ page, request }) => {
+ const mock = await setup(page, request);
+ const response = Promise.withResolvers<void>();
+ await page.route('**' + path + '/batches', async route => {
+  if (route.request().method() === 'POST') await response.promise;
+  await route.fallback();
+ });
+ await page.goto('/#configuration');
+ await page.getByRole('button', { name: 'Редагувати' }).click();
+ await page.getByRole('textbox', { name: capacity }).fill('120');
+ await page.getByRole('button', { name: 'Зберегти', exact: true }).click();
+ const modal = page.getByRole('dialog');
+ const password = modal.getByLabel('Майстер-пароль');
+ const confirm = modal.getByRole('button', { name: 'Підтвердити', exact: true });
+ const positions = () => Promise.all([modal.boundingBox(), password.boundingBox(), confirm.boundingBox()]);
+ await password.fill('wrong-synthetic');
+ await expect(confirm).toBeEnabled();
+ const initial = await positions();
+ await mock.measure(109.78);
+ await expect(confirm).toBeDisabled();
+ expect(await positions()).toEqual(initial);
+ await expect(modal.getByRole('status')).toContainText('Звіряємо показання');
+ await mock.syncSource();
+ await expect(confirm).toBeEnabled();
+ await expect(password).toHaveValue('wrong-synthetic');
+ expect(await positions()).toEqual(initial);
+ await confirm.click();
+ await expect(password).toBeDisabled();
+ await expect(modal.getByRole('status')).toHaveCount(0);
+ expect(await positions()).toEqual(initial);
+ response.resolve();
+ await expect(modal.getByRole('alert')).toContainText('Сервер не прийняв майстер-пароль');
+ expect(await positions()).toEqual(initial);
+ await password.fill('synthetic-test');
+ await mock.measure(109.77);
+ await expect(modal.getByRole('status')).toContainText('Звіряємо показання');
+ await expect(modal.getByRole('alert')).toBeVisible();
+ await mock.syncSource();
+ await expect(modal.getByRole('status')).toContainText('Поточне значення або стан змінився');
+ await expect(modal.getByRole('alert')).toBeVisible();
+ await expect(confirm).toBeDisabled();
+ expect(await positions()).toEqual(initial);
+ expect(mock.attempts).toEqual(['Bearer wrong-synthetic']);
+});
+
 test('wrong password is refused and lost response reconciles by ID after reload', async ({ page, request }) => {
  const mock = await setup(page, request);
  await page.goto(loopback + '/#configuration');
@@ -254,14 +309,19 @@ test('a changed capacity unit invalidates an open confirmation even when both wo
  await page.goto(loopback + '/#configuration');
  await page.getByRole('button', { name: 'Редагувати' }).click();
  await page.getByRole('textbox', { name: nominal }).fill('0');
+ await page.getByRole('textbox', { name: capacity }).fill('120');
  await page.getByRole('button', { name: 'Зберегти', exact: true }).click();
  const modal = page.getByRole('dialog');
  const confirm = modal.getByRole('button', { name: 'Підтвердити', exact: true });
  await modal.getByLabel('Майстер-пароль').fill('synthetic-test');
  await expect(confirm).toBeEnabled();
+ await mock.measure(109.78);
+ await expect(modal.getByRole('status')).toContainText('Звіряємо показання');
  await mock.changeCapacityUnit();
  await expect(confirm).toBeDisabled();
  await expect(modal.getByRole('status')).toContainText('Поточне значення або стан змінився');
+ await mock.syncSource();
+ await expect(confirm).toBeDisabled();
  expect(mock.attempts).toEqual([]);
 });
 
