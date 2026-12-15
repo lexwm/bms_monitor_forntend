@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { configurationRequestId, fetchValidated } from '../api/client';
 import {
  cancelControlBatch, canonicalUuid, ControlFailure, controlPath, decisionRequestId, matchesBatch, observedDecision, pendingBatch, pendingDecision, previouslyViewed,
- controlWriteOrigin, rememberBatch, rememberRequest, saveDecision, sendControlBatch, sendControlDecision, type ControlDecision,
+ rememberBatch, rememberRequest, saveDecision, sendControlBatch, sendControlDecision, type ControlDecision,
 } from '../api/control';
 import {
  validateControlReports, type ConfigurationSnapshot, type ControlBatch, type ControlBatchInput, type ControlIntent, type ControlReports, type ControlRequest, type LatestResponse,
@@ -84,7 +84,6 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
  const [unconfirmedBatch, setUnconfirmedBatch] = useState(pendingBatch);
  const [batchError, setBatchError] = useState<string | null>(null);
  const model = useControl(selected, unconfirmedBatch?.batch_id ?? null);
- const secureWrite = controlWriteOrigin();
  const source = model.state?.latest_source;
  const batch = submittedBatch && submittedBatch.batch_id !== model.batch?.batch_id ? submittedBatch : model.batch;
  const confirmedBatch = unconfirmedBatch && model.batch && matchesBatch(unconfirmedBatch, model.batch);
@@ -117,11 +116,11 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
   : draft?.kind === 'review' ? secondsFor(draft.request.request.request_id) : null;
  const activeReview = model.requests.find(item => item.status === 'review_required'
   && (item.request.request_id === model.state?.active_request_id || item.request.request_id === model.state?.recovery_request_id));
- const canReview = (item: ControlRequest) => secureWrite && !unsettled && !busy && item.status === 'review_required' && item.last_report_no > 0
+ const canReview = (item: ControlRequest) => !unsettled && !busy && item.status === 'review_required' && item.last_report_no > 0
   && item.request.command.action === 'set' && secondsFor(item.request.request_id) > 0 && model.state?.recovery_request_id === null
   && source?.capabilities.jbd_write_pending_operation_id === null && !model.error;
  const gate = activeReview ? 'review_required' : model.state?.gate;
- const canSet = Boolean(secureWrite && model.state && source && !model.error && gate === 'clear' && model.state.block_reasons.length === 0
+ const canSet = Boolean(model.state && source && !model.error && gate === 'clear' && model.state.block_reasons.length === 0
   && !unsettled && !busy && !unconfirmedBatch && batch?.state !== 'active');
  function select(id: string) { setSelected(id); setLookup(''); rememberRequest(id); }
  function begin(next: Draft) { setWritingError(null); setDraft(next); }
@@ -244,9 +243,8 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
  }
 
  return <div className="control-page">
-  {!secureWrite && <p className="control-warning">Для зміни налаштувань відкрийте захищену адресу HTTPS.</p>}
   <SettingsEditor rows={[capacityRow(remaining, capacityEnabled), ...settingsRows(model.catalog, snapshot, model.policy)]}
-   capturedAt={snapshot?.capture_finished_at ?? null} canSave={canSet} secureWrite={secureWrite} busy={busy} pending={confirmedBatch ? null : unconfirmedBatch}
+   capturedAt={snapshot?.capture_finished_at ?? null} canSave={canSet} busy={busy} pending={confirmedBatch ? null : unconfirmedBatch}
    batch={batch} error={batchError} reasonText={reason => reasons[reason] ?? errors[reason] ?? 'Перевірте поточний стан батареї.'}
    onSave={saveBatch} onCancelBatch={cancelBatch}/>
   {writingError && !draft && <p role="alert" className="control-warning">{writingError}</p>}
@@ -255,7 +253,7 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
     {model.error && <p role="alert">Поточний стан недоступний. Оновимо його, коли з’явиться зв’язок.</p>}
     {activeReview && canReview(activeReview) && <button type="button" className="refresh-button"
      onClick={() => begin({ kind: 'review', request: activeReview })}>Зберегти ручну звірку</button>}
-    {secureWrite && parent && source && !unsettled && !busy && !model.error && model.state?.recovery_request_id === null
+    {parent && source && !unsettled && !busy && !model.error && model.state?.recovery_request_id === null
      && !model.state.block_reasons.includes('dispatch_disabled') && <button type="button" className="refresh-button"
       disabled={secondsFor(parent.request.request_id) === 0}
       onClick={() => begin({ kind: 'ack', id: parent.request.request_id, boot: source.boot_id })}>Підтвердити журнал</button>}
@@ -265,7 +263,7 @@ export function ControlPage({ latest, snapshot }: { latest: LatestResponse | nul
     {unsettled && <div className="control-pending"><strong>Результат запиту не підтверджено</strong>
      <p>Звірте стан. Повтор того самого рішення збереже ідентифікатор заявки.</p>
      <div className="control-actions"><button className="refresh-button" type="button" onClick={model.reconcile}>Звірити стан</button>
-      <button type="button" className="refresh-button" disabled={busy || !secureWrite} onClick={() => begin({ kind: 'repeat', decision: pending })}>Повторити те саме рішення</button></div></div>}
+      <button type="button" className="refresh-button" disabled={busy} onClick={() => begin({ kind: 'repeat', decision: pending })}>Повторити те саме рішення</button></div></div>}
     <form className="control-lookup" onSubmit={event => { event.preventDefault(); if (canonicalUuid(lookup.trim())) select(lookup.trim()); }}>
      <label htmlFor="control-lookup">Знайти заявку за ідентифікатором</label>
      <div><input id="control-lookup" value={lookup} onChange={event => setLookup(event.target.value)} maxLength={36} spellCheck={false}/>

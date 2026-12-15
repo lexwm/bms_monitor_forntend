@@ -419,12 +419,11 @@ test('the hidden group shows its validation error and the save hint focuses its 
  expect(mock.attempts).toEqual([]);
 });
 
-test('plain HTTP outside loopback shows settings but does not offer password entry', async ({ page, request }) => {
+test('plain HTTP outside loopback allows saving settings with the master password', async ({ page, request }) => {
  const mock = await setup(page, request);
  await page.goto('/#configuration');
- await expect(page.getByText('Для зміни налаштувань відкрийте захищену адресу HTTPS.')).toBeVisible();
- await expect(page.getByText(nominal, { exact: true })).toBeVisible();
- await expect(page.getByRole('button', { name: 'Редагувати' })).toBeDisabled();
- await expect(page.getByLabel('Майстер-пароль')).toHaveCount(0);
- expect(mock.attempts).toEqual([]);
+ const progress = await createCapacityBatch(page);
+ await expect(progress).toBeVisible();
+ expect(mock.bodies).toHaveLength(1);
+ await expect(page.getByText('Для зміни налаштувань відкрийте захищену адресу HTTPS.')).toHaveCount(0);
 });

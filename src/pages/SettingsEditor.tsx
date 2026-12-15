@@ -8,7 +8,6 @@ type Props = {
  rows: SettingRow[];
  capturedAt: string | null;
  canSave: boolean;
- secureWrite: boolean;
  busy: boolean;
  pending: ControlBatchInput | null;
  batch: ControlBatch | null;
@@ -20,7 +19,7 @@ type Props = {
 
 type Confirmation = { kind: 'new' | 'retry' } | { kind: 'cancel'; id: string };
 
-export function SettingsEditor({ rows, capturedAt, canSave, secureWrite, busy, pending, batch, error, reasonText, onSave, onCancelBatch }: Props) {
+export function SettingsEditor({ rows, capturedAt, canSave, busy, pending, batch, error, reasonText, onSave, onCancelBatch }: Props) {
  const [original, setOriginal] = useState<SettingRow[] | null>(null);
  const [edits, setEdits] = useState(new Map<string, string>());
  const [group, setGroup] = useState('');
@@ -94,7 +93,7 @@ export function SettingsEditor({ rows, capturedAt, canSave, secureWrite, busy, p
    {batch.state === 'stopped' && <p>{batchStopText(batch, reasonText)}</p>}
    {batch.state === 'active' && <div className="control-actions">
     <p>Зміни виконуються послідовно.</p>
-    <button type="button" className="refresh-button" disabled={busy || !secureWrite} onClick={() => setConfirmation({ kind: 'cancel', id: batch.batch_id })}>Скасувати решту</button>
+    <button type="button" className="refresh-button" disabled={busy} onClick={() => setConfirmation({ kind: 'cancel', id: batch.batch_id })}>Скасувати решту</button>
    </div>}
    <ol>{batch.changes.map((change, index) => <li key={change.target}>
     <span>{labels.get(change.target) ?? 'Налаштування батареї'}</span>
@@ -105,7 +104,7 @@ export function SettingsEditor({ rows, capturedAt, canSave, secureWrite, busy, p
   </section>}
   {pending && <div className="control-pending">
    <p>Сервер ще не підтвердив збереження. Перевіряємо стан за тим самим ідентифікатором.</p>
-   <button type="button" className="refresh-button" disabled={busy || !secureWrite} onClick={() => setConfirmation({ kind: 'retry' })}>Повторити те саме збереження</button>
+   <button type="button" className="refresh-button" disabled={busy} onClick={() => setConfirmation({ kind: 'retry' })}>Повторити те саме збереження</button>
   </div>}
   <dl className="configuration-fields control-values control-capacity">{current.filter(row => !row.group).map(rowView)}</dl>
   <div ref={tabsStart}/>

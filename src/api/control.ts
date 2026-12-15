@@ -7,10 +7,6 @@ import {
 export const controlPath = '/api/v1/battery/control';
 export type ControlDecision = { intent: ControlIntent } | { requestId: string; resolution: ControlResolution };
 
-export function controlWriteOrigin({ protocol, hostname }: Location = window.location): boolean {
- return protocol === 'https:' || (protocol === 'http:' && ['127.0.0.1', '[::1]', 'localhost'].includes(hostname));
-}
-
 export const canonicalUuid = (value: string) => /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/.test(value) && value.length === 36;
 export const decisionRequestId = (value: ControlDecision) => 'intent' in value ? value.intent.request_id : value.requestId;
 
@@ -73,7 +69,6 @@ export function cancelControlBatch(id: string, password: string): Promise<Contro
 }
 
 async function sendBatchRequest(path: string, id: string, password: string, body?: string): Promise<ControlBatch> {
- if (!controlWriteOrigin()) throw new ControlFailure('origin_forbidden', false);
  const response = await fetch(controlPath + path, {
   method: 'POST', cache: 'no-store', credentials: 'omit', redirect: 'error',
   headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + password },
@@ -88,7 +83,6 @@ async function sendBatchRequest(path: string, id: string, password: string, body
 }
 
 export async function sendControlDecision(decision: ControlDecision, password: string): Promise<void> {
- if (!controlWriteOrigin()) throw new ControlFailure('origin_forbidden', false);
  const key = decisionRequestId(decision);
  const create = 'intent' in decision;
  const response = await fetch(create ? controlPath + '/requests' : controlPath + '/requests/' + key + '/resolutions', {

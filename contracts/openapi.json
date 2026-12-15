@@ -6984,7 +6984,7 @@
       "ControlOperator": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Local master password entered for one confirmed operation. Maps to operator and reviewer."
+        "description": "Local master password entered for one confirmed operation. Maps to operator and reviewer. The browser Origin must match the configured HTTP or HTTPS origin exactly."
       },
       "ControlCollector": {
         "type": "http",
